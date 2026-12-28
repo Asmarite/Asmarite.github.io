@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EKADIN // Personal Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{--amber:#ffb23e;--teal:#4ff5d2;--red:#ff3b47;--cyan:#59dfff}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--red) transparent}
+html{background:#000}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(#4a040b,#1d0205 50%,#000);color:var(--amber);font:clamp(14px,2.1vh,21px)/1.25 VT323,ui-monospace,monospace;text-shadow:0 0 5px currentColor}
+button,input,textarea,select{font:inherit;color:inherit;text-shadow:inherit}
+button{background:#160a08;border:1px solid var(--red);color:var(--red);padding:.25em .8em;cursor:pointer;text-transform:uppercase}
+button:hover,button:focus-visible,button.on{background:var(--red);color:#090505;text-shadow:none;outline:none}
+input,textarea,select{width:100%;min-width:0;background:#050807;border:1px solid var(--teal);color:var(--teal);padding:.25em .5em}
+a{color:var(--cyan)}
+.hidden{display:none!important}
+h1,h2{font-family:'Chakra Petch',sans-serif;margin:0;letter-spacing:.14em;text-transform:uppercase}
+h1{color:var(--red)}
+
+.fx::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:20;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.25) 3px),radial-gradient(ellipse at center,transparent 65%,rgba(0,0,0,.6))}
+.fx::after{content:"";position:fixed;left:0;right:0;top:-20vh;height:18vh;pointer-events:none;z-index:20;background:linear-gradient(transparent,rgba(89,223,255,.05),transparent);animation:roll 7s linear infinite}
+@keyframes roll{to{transform:translateY(140vh)}}
+.fx main:not(.hidden){animation:poweron .5s ease-out}
+@keyframes poweron{0%{transform:scale(1,.005);filter:brightness(6)}55%{transform:scale(1,1.02);filter:brightness(2)}100%{transform:none;filter:none}}
+
+#power,#boot{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+#power h1{font-size:7vh}
+#log{width:min(620px,100%);white-space:pre-wrap;color:var(--teal);min-height:14em}
+
+/* the desktop: windows of different sizes filling one screen */
+main{height:100%;display:grid;gap:8px;padding:8px;
+ grid-template-columns:minmax(0,3.3fr) minmax(0,2.3fr) minmax(0,2.2fr) minmax(0,3.2fr);
+ grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr) minmax(0,.9fr) auto;
+ grid-template-areas:"head head head head" "clock clock eye map" "bip attr links map" "bip attr notes notes" "news news news news"}
+header{grid-area:head;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:1.4em}
+.win{display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid var(--amber);background:rgba(8,3,3,.82);box-shadow:0 0 14px rgba(255,59,71,.2)}
+.win>h2{font-size:.8em;padding:.25em .6em;background:var(--red);color:#120304;text-shadow:none;display:flex;justify-content:space-between;gap:8px}
+.in{flex:1;min-height:0;overflow:auto;padding:.5em .7em}
+
+#clockWin{grid-area:clock;border-color:var(--teal)}
+#clockWin .in{display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:var(--teal);text-align:center}
+#digits{display:flex;justify-content:center;gap:1%;width:100%;flex:1;min-height:0;margin:.3em 0}
+#digits svg{height:100%;width:11%;overflow:visible}
+#digits svg.colon{width:3%}
+.seg{fill:var(--teal);opacity:.07}
+.seg.lit{opacity:1;filter:drop-shadow(0 0 4px var(--teal))}
+.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+
+#mapWin{grid-area:map;border-color:var(--cyan)}
+#map{flex:1;min-height:0;position:relative;color:var(--cyan)}
+#map .maplibregl-ctrl-attrib{font:10px sans-serif;text-shadow:none;color:#000}
+
+#eyeWin{grid-area:eye}
+#eye{width:100%;height:100%}
+
+#bipWin{grid-area:bip}
+#bipWin .in{display:flex;flex-direction:column;gap:.5em}
+#face{font-size:2em;color:var(--teal);text-align:center;white-space:pre}
+#speech{flex:1;min-height:3em;overflow:auto;margin:0;color:var(--teal);font-size:1.2em}
+
+#attrWin{grid-area:attr}
+.stat{display:grid;grid-template-columns:5.5em 1fr auto;gap:6px;align-items:center;margin-bottom:.45em}
+.bar{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+.bar i{height:.8em;background:#3a1216}
+.bar i.full{background:var(--red);box-shadow:0 0 6px var(--red)}
+
+#linkWin{grid-area:links}
+#linkWin b{color:var(--red)}
+#linkWin p{margin:0 0 .35em}
+#noteWin{grid-area:notes}
+#pad{height:100%;resize:none;border:0}
+
+#newsWin{grid-area:news;flex-direction:row;align-items:center;overflow:hidden}
+#newsBtn{flex:none;align-self:stretch}
+#tape{flex:1;overflow:hidden;white-space:nowrap}
+#tapeIn{display:inline-block;padding-left:100%;animation:scroll 90s linear infinite}
+#tape:hover #tapeIn{animation-play-state:paused}
+#tapeIn>*{margin-right:4em}
+@keyframes scroll{to{transform:translateX(-100%)}}
+
+dialog{width:min(960px,96vw);max-height:94vh;background:#120405;color:var(--amber);border:1px solid var(--red);padding:14px}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+.cardgrid{display:grid;grid-template-columns:260px 1fr;gap:14px}
+.cardgrid label{display:block;margin-bottom:.4em}
+#card{width:100%;height:auto;align-self:start}
+
+/* small or narrow screens have to scroll */
+@media(max-width:900px),(max-height:560px){
+ body{overflow:auto;height:auto;min-height:100vh}
+ main{display:flex;flex-direction:column;height:auto}
+ .win{min-height:220px}#newsWin{min-height:0}#mapWin{height:320px}
+ .cardgrid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}#tape{overflow:auto}#tapeIn{padding-left:0}}
+</style>
+</head>
+<body class="fx">
+<section id="power"><h1>EKADIN</h1><p>Personal Systems Division</p><button id="powerBtn">⏻ Power on</button></section>
+<section id="boot" class="hidden"><div id="log" aria-live="polite"></div><button id="skip">Skip</button></section>
+
+<main class="hidden">
+  <header><h1>EKADIN</h1><div class="row"><button id="soundBtn"></button><button id="fxBtn"></button></div></header>
+
+  <section class="win" id="clockWin"><h2>Chrono // <span id="place"></span></h2><div class="in">
+    <div id="digits" role="timer"></div>
+    <div><span id="date"></span></div>
+    <div id="wx">Scanning the sky...</div>
+    <div class="row" id="cityBtns"></div>
+  </div></section>
+
+  <section class="win" id="mapWin"><h2>Sat-track</h2><div id="map"></div></section>
+
+  <section class="win" id="eyeWin"><h2>Watcher</h2><div class="in">
+    <svg id="eye" viewBox="0 0 200 120" role="img" aria-label="An eye looking around">
+      <defs><clipPath id="lids"><path id="lidClip" d="M10 60Q100-15 190 60Q100 135 10 60Z"/></clipPath>
+      <radialGradient id="ig"><stop offset=".3" stop-color="#59dfff"/><stop offset="1" stop-color="#07323f"/></radialGradient></defs>
+      <g clip-path="url(#lids)"><rect width="200" height="120" fill="#e9dcd0"/>
+        <path d="M10 60Q40 52 62 64M190 58Q162 66 140 52M20 50Q42 44 56 36" stroke="#ff3b47" fill="none" opacity=".5"/>
+        <g id="iris"><circle cx="100" cy="60" r="31" fill="url(#ig)"/><circle cx="100" cy="60" r="23" fill="none" stroke="#4ff5d2" stroke-dasharray="3 5"/><circle id="pupil" cx="100" cy="60" r="13" fill="#020405"/><circle cx="110" cy="50" r="5" fill="#fff"/></g>
+      </g>
+      <path id="lidLine" d="M10 60Q100-15 190 60Q100 135 10 60Z" fill="none" stroke="#ff3b47" stroke-width="3"/>
+    </svg>
+  </div></section>
+
+  <section class="win" id="bipWin"><h2>Bip // assistant unit</h2><div class="in">
+    <div id="face"></div><p id="speech" aria-live="polite"></p>
+    <div class="row"><button data-say="advice">Advice</button><button data-say="quote">Quote</button><button data-say="weather">Weather</button></div>
+    <form id="ask"><input id="askIn" placeholder="Talk to Bip..." autocomplete="off" aria-label="Message Bip"></form>
+  </div></section>
+
+  <section class="win" id="attrWin"><h2>Attributes</h2><div class="in">
+    <div id="stats"></div>
+    <div class="row"><button id="cardBtn">▣ Make ID card</button></div>
+  </div></section>
+
+  <section class="win" id="linkWin"><h2>Implant links</h2><div class="in" id="links"></div></section>
+  <section class="win" id="noteWin"><h2>Data shard</h2><textarea id="pad" placeholder="Notes save as you type" aria-label="Notes"></textarea></section>
+  <section class="win" id="newsWin"><button id="newsBtn"></button><div id="tape"><div id="tapeIn">Tuning feed...</div></div></section>
+</main>
+
+<dialog id="cardDlg">
+  <div class="cardgrid">
+    <form id="cardForm">
+      <label>Name<input name="who" maxlength="22" placeholder="Your name"></label>
+      <label>Job title<input name="role" maxlength="28" placeholder="Netrunner"></label>
+      <label>Base<select name="base"></select></label>
+      <label>About<input name="bio" maxlength="60" placeholder="One line about you"></label>
+      <label>Avatar<select name="avatar"><option value="visor">Visor</option><option value="robot">Robot</option><option value="cat">Cyber cat</option><option value="eye">The Watcher</option><option value="photo">My own picture</option></select></label>
+      <label>Picture file<input type="file" id="photo" accept="image/*"></label>
+      <div class="row"><button type="button" id="dl">Download PNG</button><button type="button" id="close">Close</button></div>
+    </form>
+    <canvas id="card" width="1000" height="600" aria-label="ID card preview"></canvas>
+  </div>
+</dialog>
+
+<script>
+/* ===== EDIT ME ===== */
+const GUARDIAN_KEY = ""; // free key from open-platform.theguardian.com gives world headlines
+const CITIES = [
+  {name:"Edinburgh, Scotland", short:"Edinburgh", zone:"Europe/London", lat:55.953, lon:-3.188, unit:"celsius", sym:"°C"},
+  {name:"Solon, Ohio", short:"Solon", zone:"America/New_York", lat:41.390, lon:-81.441, unit:"fahrenheit", sym:"°F"},
+  {name:"Dubai, UAE", short:"Dubai", zone:"Asia/Dubai", lat:25.205, lon:55.271, unit:"celsius", sym:"°C"}
+];
+const SLOTS = [
+  ["Cortex",[["Wikipedia","https://wikipedia.org"],["GitHub","https://github.com"]]],
+  ["Optics",[["YouTube","https://youtube.com"],["Twitch","https://twitch.tv"]]],
+  ["Comms",[["Gmail","https://mail.google.com"],["Discord","https://discord.com/app"]]],
+  ["Hands",[["CodePen","https://codepen.io"],["MDN","https://developer.mozilla.org"]]]
+];
+const STATS = ["Body","Mind","Craft","Social"];
+// made-up in-world headlines
+const SIM_NEWS = [
+  "Ekadin unveils toaster with opinions; recall expected",
+  "Night market reports shortage of left-handed cyber arms",
+  "Rain over Sector 9 now 4% coffee, officials confirm",
+  "Delivery drone union demands longer battery breaks",
+  "Local man upgrades memory, still forgets his keys",
+  "Ekadin shares rise after Bip says something encouraging",
+  "Neon sign repair crews declare a very busy winter"
+];
+const ADVICE = [
+  "Start with five minutes. Momentum is cheaper than motivation.",
+  "Drink some water. Your wetware is not self-cooling.",
+  "Save your work. Then save it somewhere else.",
+  "Stuck on a bug? Explain it to me out loud. I will nod.",
+  "Pick one task. Close the other nineteen tabs.",
+  "A rough version today beats a perfect version never.",
+  "Message that friend. The connection may be idle, not dead.",
+  "Sleep is a firmware update. Do not postpone it again."
+];
+const QUOTES = [
+  "\"Well begun is half done.\" (proverb)",
+  "\"Fortune favours the bold.\" (Latin proverb)",
+  "\"Know thyself.\" (Delphic maxim)",
+  "\"The unexamined life is not worth living.\" (Socrates, in Plato's Apology)",
+  "\"Some days you are the signal. Some days, static.\" (Bip)",
+  "\"Ekadin: tomorrow, slightly early.\" (company slogan)"
+];
+/* =================== */
+
+const $ = s => document.querySelector(s);
+const load = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const save = (k,v) => { try { localStorage.setItem(k,JSON.stringify(v)) } catch {} };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+/* ---- sound (synthesised, no files) ---- */
+let audio, soundOn = load("sound",true);
+function tone(freq, dur=.06, type="square", vol=.04, delay=0, end=freq){
+  if(!soundOn || !audio) return;
+  const t = audio.currentTime+delay, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq,t); o.frequency.exponentialRampToValueAtTime(end,t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t+dur);
+}
+const sfx = {
+  click:()=>tone(900,.05,"square",.03,0,450),
+  type:()=>tone(1400+Math.random()*500,.015,"square",.012),
+  crt:()=>{tone(60,.7,"sawtooth",.08,0,30); tone(200,.9,"sine",.04,0,9000)},
+  ready:()=>[440,660,880,1320].forEach((f,i)=>tone(f,.16,"triangle",.07,i*.09)),
+  bip:()=>{tone(1200,.07,"sine",.06); tone(1800,.09,"sine",.06,.09)}
+};
+
+
+/* ---- boot ---- */
+let booted=false;
+const LINES=["EKADIN BIOS v5.0","(c) Ekadin Corporation","","MEMORY CHECK ........ 640K OK","PHOSPHOR WARMUP ..... OK","SAT-TRACK ........... LOCKED","THE WATCHER ......... AWAKE","WAKING BIP .......... beep?","","WELCOME, OPERATOR."];
+$("#powerBtn").onclick=async()=>{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(AC){audio=new AC();audio.resume()}
+  sfx.crt();
+  $("#power").classList.add("hidden");$("#boot").classList.remove("hidden");
+  for(const line of LINES){
+    for(const ch of line){if(booted)return;$("#log").textContent+=ch;sfx.type();await new Promise(r=>setTimeout(r,12))}
+    $("#log").textContent+="\n";await new Promise(r=>setTimeout(r,120));
+  }
+  setTimeout(start,400);
+};
+$("#skip").onclick=start;
+function start(){
+  if(booted)return;booted=true;
+  $("#boot").classList.add("hidden");$("main").classList.remove("hidden");
+  sfx.ready();initMap();say("Bip online. How can I help, operator?");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id!=="powerBtn")sfx.click();
+  if(b.dataset.say)respond(b.dataset.say);
+});
+function labels(){
+  $("#soundBtn").textContent="Sound: "+(soundOn?"on":"off");
+  $("#fxBtn").textContent="CRT: "+(document.body.classList.contains("fx")?"on":"off");
+}
+$("#soundBtn").onclick=()=>{soundOn=!soundOn;save("sound",soundOn);labels()};
+$("#fxBtn").onclick=()=>{save("fx",document.body.classList.toggle("fx"));labels()};
+document.body.classList.toggle("fx",load("fx",true));labels();
+
+/* ---- clock ---- */
+let city=load("city",0);if(!CITIES[city])city=0;
+const NS="http://www.w3.org/2000/svg";
+const SHAPES=["8,0 42,0 36,8 14,8","44,2 50,8 50,42 44,46 40,40 40,10","44,54 50,58 50,92 44,98 40,90 40,60","14,92 36,92 42,100 8,100","6,54 10,60 10,90 6,98 0,92 0,58","6,2 10,10 10,40 6,46 0,42 0,8","10,50 14,46 36,46 40,50 36,54 14,54"];
+const ON=["012345","12","01346","01236","1256","02356","023456","012","0123456","012356"];
+const digits=[];
+for(let i=0;i<8;i++){
+  const colon=i===2||i===5,svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox",colon?"0 0 10 100":"0 0 50 100");svg.setAttribute("aria-hidden","true");
+  if(colon){svg.classList.add("colon");svg.innerHTML='<circle class="seg lit" cx="5" cy="32" r="5"/><circle class="seg lit" cx="5" cy="68" r="5"/>'}
+  else{svg.innerHTML=SHAPES.map(p=>`<polygon class="seg" points="${p}"/>`).join("");digits.push(svg)}
+  $("#digits").append(svg);
+}
+const fmt=o=>new Intl.DateTimeFormat("en-GB",{timeZone:CITIES[city].zone,...o}).format(new Date());
+const timeNow=()=>fmt({hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+function tick(){
+  const t=timeNow();
+  [...t.replace(/\D/g,"")].forEach((n,i)=>[...digits[i].children].forEach((s,j)=>s.classList.toggle("lit",ON[n].includes(j))));
+  $("#digits").setAttribute("aria-label",t);
+  $("#place").textContent=CITIES[city].name;
+  $("#date").textContent=fmt({weekday:"long",day:"numeric",month:"long",timeZoneName:"short"});
+}
+CITIES.forEach((c,i)=>{
+  const b=document.createElement("button");b.textContent=c.short;
+  b.onclick=()=>{city=i;save("city",i);tick();showCity();tone(300,.25,"sawtooth",.04,0,1200)};
+  $("#cityBtns").append(b);
+});
+
+/* ---- moving map (MapLibre + OpenFreeMap, no key) ---- */
+let map;
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function initMap(){
+  if(!window.maplibregl){$("#map").textContent="Map uplink failed. Check your connection.";return}
+  try{
+    map=new maplibregl.Map({container:"map",style:"https://tiles.openfreemap.org/styles/dark",center:[CITIES[city].lon,CITIES[city].lat],zoom:11.5,pitch:45,attributionControl:{compact:true}});
+    const mark=new maplibregl.Marker({color:"#ff3b47"}).setLngLat([CITIES[city].lon,CITIES[city].lat]).addTo(map);
+    map.mark=mark;
+    // slow orbit while nothing else is moving
+    if(!calm)setInterval(()=>{if(map.loaded()&&!map.isMoving())map.easeTo({bearing:map.getBearing()+8,duration:4000,easing:t=>t})},4100);
+  }catch{$("#map").textContent="This browser cannot draw the map."}
+}
+function showCity(){
+  [...$("#cityBtns").children].forEach((b,i)=>b.classList.toggle("on",i===city));
+  $("#wx").textContent=reports[city]||"Scanning the sky...";
+  if(map){const p=[CITIES[city].lon,CITIES[city].lat];map.mark.setLngLat(p);map.flyTo({center:p,zoom:11.5,duration:6000,curve:1.6})}
+}
+
+/* ---- weather ---- */
+const SKY=c=>c===0?"Clear":c<=3?"Cloudy":c<=48?"Fog":c<=57?"Drizzle":c<=67?"Rain":c<=77?"Snow":c<=82?"Showers":c<=86?"Snow showers":"Thunderstorms";
+let reports=[];
+async function getWeather(){
+  reports=await Promise.all(CITIES.map(async c=>{
+    try{
+      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=${c.unit}&wind_speed_unit=mph`);
+      if(!r.ok)throw 0;
+      const w=(await r.json()).current;
+      return `${c.short}: ${Math.round(w.temperature_2m)}${c.sym}, ${SKY(w.weather_code)}, wind ${Math.round(w.wind_speed_10m)} mph`;
+    }catch{return `${c.short}: weather uplink failed`}
+  }));
+  $("#wx").textContent=reports[city];
+}
+tick();setInterval(tick,500);showCity();getWeather();setInterval(getWeather,15*60*1000);
+
+/* ---- eye ---- */
+let lastMove=0;
+const eyeAt=(x,y)=>$("#iris").style.transform=`translate(${x}px,${y}px)`;
+$("#iris").style.transition="transform .18s ease-out";
+addEventListener("pointermove",e=>{
+  const r=$("#eye").getBoundingClientRect(),dx=e.clientX-r.x-r.width/2,dy=e.clientY-r.y-r.height/2,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/300);
+  lastMove=Date.now();eyeAt(dx/d*42*k,dy/d*16*k);
+});
+setInterval(()=>{if(Date.now()-lastMove>2500){eyeAt(Math.random()*80-40,Math.random()*28-14);$("#pupil").setAttribute("r",10+Math.random()*7)}},1400);
+(function blink(){
+  const open="M10 60Q100-15 190 60Q100 135 10 60Z",shut="M10 60Q100 58 190 60Q100 62 10 60Z";
+  const set=d=>{$("#lidClip").setAttribute("d",d);$("#lidLine").setAttribute("d",d)};
+  setTimeout(()=>{set(shut);setTimeout(()=>{set(open);blink()},130)},2000+Math.random()*4000);
+})();
+
+/* ---- Bip ---- */
+let typing;
+function face(t){$("#face").textContent=t?"[ ^ o ^ ]":"[ ^ _ ^ ]"}
+function say(text){
+  clearInterval(typing);$("#speech").textContent="";sfx.bip();let i=0;
+  typing=setInterval(()=>{
+    $("#speech").textContent+=text[i++];face(i%4<2);if(i%2)sfx.type();
+    if(i>=text.length){clearInterval(typing);face(false)}
+  },28);
+}
+function respond(q){
+  q=q.toLowerCase();
+  if(q.includes("weather"))say(reports[city]||"Still scanning the sky.");
+  else if(q.includes("quote"))say(pick(QUOTES));
+  else if(q.includes("advice"))say(pick(ADVICE));
+  else if(q.includes("time"))say(`It is ${timeNow().slice(0,5)} in ${CITIES[city].short}.`);
+  else if(/\b(hi|hello|hey)\b/.test(q))say("Hello, operator! My circuits are pleased to see you.");
+  else say("Bip does not compute. Try: advice, quote, weather or time.");
+}
+$("#ask").onsubmit=e=>{e.preventDefault();const v=$("#askIn").value.trim();if(v)respond(v);$("#askIn").value=""};
+face(false);
+
+/* ---- links, notes ---- */
+SLOTS.forEach(([name,links])=>{
+  const p=document.createElement("p");
+  p.innerHTML=`<b>${name}</b> `+links.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(" / ");
+  $("#links").append(p);
+});
+$("#pad").value=load("notes","");
+$("#pad").oninput=e=>{save("notes",e.target.value);sfx.type()};
+
+/* ---- news ---- */
+let sim=load("sim",false);
+async function liveNews(){
+  if(GUARDIAN_KEY){
+    const r=await fetch(`https://content.guardianapis.com/search?section=world&order-by=newest&page-size=12&api-key=${encodeURIComponent(GUARDIAN_KEY)}`);
+    if(!r.ok)throw 0;
+    return (await r.json()).response.results.map(a=>[a.webTitle,a.webUrl]);
+  }
+  const r=await fetch("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=12");
+  if(!r.ok)throw 0;
+  return (await r.json()).hits.map(h=>[h.title,"https://news.ycombinator.com/item?id="+h.objectID]);
+}
+async function getNews(){
+  let items,label=sim?"Sim news (fiction)":GUARDIAN_KEY?"Live: Guardian":"Live: Hacker News";
+  if(!sim)try{items=await liveNews()}catch{label="Offline: sim news (fiction)"}
+  if(!items)items=SIM_NEWS.map(t=>[t]);
+  $("#newsBtn").textContent=label;
+  $("#tapeIn").replaceChildren(...items.map(([t,u])=>{
+    const el=document.createElement(u?"a":"span");el.textContent="◆ "+t;
+    if(u){el.href=u;el.target="_blank";el.rel="noopener"}
+    return el;
+  }));
+}
+$("#newsBtn").onclick=()=>{sim=!sim;save("sim",sim);getNews()};
+getNews();setInterval(getNews,10*60*1000);
+
+/* ---- attributes ---- */
+const xp=load("xp",{});
+const level=n=>Math.floor((xp[n]||0)/10)+1;
+function drawStats(){
+  $("#stats").replaceChildren(...STATS.map(n=>{
+    const v=xp[n]||0,d=document.createElement("div");d.className="stat";
+    d.innerHTML=`<span>${n} ${level(n)}</span><span class="bar">${Array.from({length:10},(_,i)=>`<i class="${i<v%10?"full":""}"></i>`).join("")}</span><span></span>`;
+    for(const [label,step] of [["−",-1],["+",1]]){
+      const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-label",`${n} ${label}`);
+      b.onclick=()=>{xp[n]=Math.max(0,v+step);save("xp",xp);drawStats();if(step>0&&xp[n]%10===0)sfx.ready()};
+      d.lastChild.append(b);
+    }
+    return d;
+  }));
+}
+drawStats();
+
+/* ---- ID card ---- */
+const form=$("#cardForm"),g=$("#card").getContext("2d");
+let photo=null;
+CITIES.forEach(c=>form.base.add(new Option(c.short)));
+const saved=load("card",{});
+for(const k of ["who","role","base","bio","avatar"])if(saved[k])form[k].value=saved[k];
+const box=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const dot=(c,x,y,r)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const AVATARS={
+  visor(){dot("#d8a47f",210,270,85);box("#2b0a0e",125,190,170,45);box("#59dfff",135,250,150,28);box("#ff3b47",140,370,140,50)},
+  robot(){box("#8a9aa0",130,200,160,150);box("#8a9aa0",205,160,10,40);dot("#ff3b47",210,158,14);dot("#4ff5d2",175,255,22);dot("#4ff5d2",245,255,22);box("#111",165,305,90,14);box("#59636a",150,365,120,55)},
+  cat(){g.fillStyle="#ffb23e";for(const [a,b] of [[125,160],[295,160]]){g.beginPath();g.moveTo(a,b);g.lineTo(210,230);g.lineTo(a,290);g.fill()}dot("#ffb23e",210,290,95);dot("#160a08",175,275,18);dot("#4ff5d2",245,275,22);dot("#160a08",245,275,8);dot("#ff3b47",210,320,10)},
+  eye(){dot("#e9dcd0",210,280,105);dot("#59dfff",210,280,55);dot("#020405",210,280,25);dot("#fff",232,258,10)}
+};
+function drawCard(){
+  const f=Object.fromEntries(new FormData(form));save("card",f);
+  const grad=g.createLinearGradient(0,0,0,600);grad.addColorStop(0,"#4a040b");grad.addColorStop(1,"#000");box(grad,0,0,1000,600);
+  g.strokeStyle="#ffb23e";g.lineWidth=6;g.strokeRect(14,14,972,572);
+  const text=(t,x,y,size,color)=>{g.fillStyle=color;g.font=`${size}px VT323, monospace`;g.fillText(t,x,y,960-x)};
+  text("EKADIN CORPORATION",50,80,56,"#ff3b47");text("OPERATOR ID // NOVELTY CARD",52,115,28,"#59dfff");
+  box("#050807",60,140,300,300);
+  if(f.avatar==="photo"&&photo){const s=Math.min(photo.width,photo.height);g.drawImage(photo,(photo.width-s)/2,(photo.height-s)/2,s,s,60,140,300,300)}
+  else (AVATARS[f.avatar]||AVATARS.visor)();
+  g.strokeStyle="#4ff5d2";g.lineWidth=3;g.strokeRect(60,140,300,300);
+  text(f.who||"UNNAMED",400,185,60,"#4ff5d2");
+  text(f.role||"Operator",400,230,34,"#ffb23e");
+  text("Base: "+f.base,400,268,30,"#59dfff");
+  STATS.forEach((n,i)=>{const y=320+i*48;text(`${n} LVL ${level(n)}`,400,y,32,"#ffb23e");for(let j=0;j<10;j++)box(j<(xp[n]||0)%10?"#ff3b47":"#3a1216",650+j*30,y-22,25,22)});
+  text(f.bio||"",60,525,32,"#4ff5d2");
+  for(let x=60,i=0;x<940;i++){const w=2+(i*7%5);box("#ffb23e",x,545,w,26);x+=w+4}
+}
+$("#cardBtn").onclick=()=>{$("#cardDlg").showModal();drawCard()};
+$("#close").onclick=()=>$("#cardDlg").close();
+form.oninput=drawCard;form.onsubmit=e=>e.preventDefault();
+$("#photo").onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{photo=img;form.avatar.value="photo";drawCard();URL.revokeObjectURL(url)};img.src=url;
+};
+$("#dl").onclick=()=>{const a=document.createElement("a");a.download="ekadin-id-card.png";a.href=$("#card").toDataURL("image/png");a.click()};
+</script>
+</body>
+</html>
