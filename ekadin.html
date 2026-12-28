@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EKADIN // Personal Terminal</title>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4L90 27V73L50 96L10 73V27Z' fill='%23160506' stroke='%23ff3b47' stroke-width='7'/%3E%3Cpath d='M32 30H70L64 39H32ZM32 46H58L52 55H32ZM32 62H70L64 71H32Z' fill='%23ffb23e'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Noto+Sans+TC:wght@500&family=VT323&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
 :root{--amber:#ffb23e;--teal:#4ff5d2;--red:#ff3b47;--cyan:#59dfff}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--red) transparent}
 html{background:#000}
-body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(#4a040b,#1d0205 50%,#000);color:var(--amber);font:clamp(14px,2.1vh,21px)/1.25 VT323,ui-monospace,monospace;text-shadow:0 0 5px currentColor}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(#4a040b,#1d0205 50%,#000);color:var(--amber);font:clamp(14px,2.1vh,21px)/1.25 VT323,"Noto Sans TC","PingFang TC","Microsoft JhengHei",ui-monospace,monospace;text-shadow:0 0 5px currentColor}
 button,input,textarea,select{font:inherit;color:inherit;text-shadow:inherit}
 button{background:#160a08;border:1px solid var(--red);color:var(--red);padding:.25em .8em;cursor:pointer;text-transform:uppercase}
 button:hover,button:focus-visible,button.on{background:var(--red);color:#090505;text-shadow:none;outline:none}
@@ -33,9 +34,9 @@ h1{color:var(--red)}
 
 /* the desktop: windows of different sizes filling one screen */
 main{height:100%;display:grid;gap:8px;padding:8px;
- grid-template-columns:minmax(0,3.3fr) minmax(0,2.3fr) minmax(0,2.2fr) minmax(0,3.2fr);
- grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr) minmax(0,.9fr) auto;
- grid-template-areas:"head head head head" "clock clock eye map" "bip attr links map" "bip attr notes notes" "news news news news"}
+ grid-template-columns:minmax(0,3.1fr) minmax(0,2.8fr) minmax(0,2.6fr) minmax(0,2.5fr);
+ grid-template-rows:auto minmax(0,1.15fr) minmax(0,1.05fr) minmax(0,.35fr) minmax(0,.95fr) auto;
+ grid-template-areas:"head head head head" "clock clock eye map" "bip attr links map" "bip attr links radio" "train notes links radio" "news news news news"}
 header{grid-area:head;display:flex;justify-content:space-between;align-items:center;gap:8px}
 header h1{font-size:1.4em}
 .win{display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid var(--amber);background:rgba(8,3,3,.82);box-shadow:0 0 14px rgba(255,59,71,.2)}
@@ -44,9 +45,9 @@ header h1{font-size:1.4em}
 
 #clockWin{grid-area:clock;border-color:var(--teal)}
 #clockWin .in{display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:var(--teal);text-align:center}
-#digits{display:flex;justify-content:center;gap:1%;width:100%;flex:1;min-height:0;margin:.3em 0}
-#digits svg{height:100%;width:11%;overflow:visible}
-#digits svg.colon{width:3%}
+#digits{display:flex;justify-content:center;gap:6px;width:100%;flex:1;min-height:0;margin:.3em 0}
+#digits svg{height:100%;width:auto;aspect-ratio:1/2;flex:none;overflow:visible}
+#digits svg.colon{aspect-ratio:1/10}
 .seg{fill:var(--teal);opacity:.07}
 .seg.lit{opacity:1;filter:drop-shadow(0 0 4px var(--teal))}
 .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
@@ -64,7 +65,8 @@ header h1{font-size:1.4em}
 #speech{flex:1;min-height:3em;overflow:auto;margin:0;color:var(--teal);font-size:1.2em}
 
 #attrWin{grid-area:attr}
-.stat{display:grid;grid-template-columns:5.5em 1fr auto;gap:6px;align-items:center;margin-bottom:.45em}
+.stat{display:grid;grid-template-columns:7.2em 1fr auto;gap:6px;align-items:center;margin-bottom:2px}
+.stat button{padding:0 .55em}
 .bar{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
 .bar i{height:.8em;background:#3a1216}
 .bar i.full{background:var(--red);box-shadow:0 0 6px var(--red)}
@@ -97,25 +99,73 @@ dialog::backdrop{background:rgba(0,0,0,.8)}
  .cardgrid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}#tape{overflow:auto}#tapeIn{padding-left:0}}
+.logo{width:1.8em;height:1.8em;vertical-align:middle;filter:drop-shadow(0 0 5px var(--red))}
+#power .logo{width:20vh;height:20vh}
+.brand{display:flex;align-items:center;gap:10px}
+.zh{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:.1em}
+.implants{height:100%;grid-template-rows:minmax(0,1fr) auto;display:grid;grid-template-columns:minmax(0,1fr) 34% minmax(0,1fr);gap:6px;align-items:center}
+.implants>div{display:flex;flex-direction:column;justify-content:space-around;height:100%}
+.slot{border:1px solid var(--red);padding:3px 5px}
+.slot b{display:block;color:var(--red)}
+.slot a{display:block}
+#mesh{width:100%;height:100%;min-height:0;filter:drop-shadow(0 0 4px var(--cyan))}
+#bipBtns{gap:3px}#bipBtns button{padding:0 .45em}
+.answers{display:flex;flex-direction:column;gap:4px}
+.answers button{text-transform:none;text-align:left}
+#eyeWin h2 button{font:inherit;padding:0 .5em;letter-spacing:0}
+#cat{width:100%;height:100%}
+#cat .lids{transform-box:fill-box;transform-origin:center;transition:transform .1s}
+#cat.blink .lids{transform:scaleY(.08)}
+.gaze{transition:transform .18s ease-out}
+#radioWin{grid-area:radio}
+#radioWin .in{display:flex;flex-direction:column;gap:4px}
+#stations{flex:1;min-height:2em;overflow:auto;display:flex;flex-direction:column;gap:3px}
+#stations button{flex:none;text-align:left;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#radioState{color:var(--teal)}
+#trainWin{grid-area:train}
+#trainWin table{width:auto;line-height:1.1;border-collapse:collapse;color:var(--amber)}
+#trainWin td{padding:0 .5em 0 0;white-space:nowrap}
+#trainWin .late{color:var(--red)}
+#announce{color:var(--teal);margin-top:2px}
+#mapWin,#radioWin{min-height:0}
+@media(max-width:900px),(max-height:560px){#radioWin{min-height:300px}}
+#vol{-webkit-appearance:none;appearance:none;width:55%;height:24px;padding:0;border:0;background:transparent;cursor:pointer;--fill:60%}
+#vol::-webkit-slider-runnable-track{height:14px;background:linear-gradient(90deg,transparent var(--fill),rgba(0,0,0,.82) var(--fill)),repeating-linear-gradient(115deg,transparent 0 7px,#050202 7px 10px),linear-gradient(90deg,var(--cyan),var(--amber),var(--red));border:1px solid var(--cyan);clip-path:polygon(0 60%,100% 0,100% 100%,0 100%)}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:24px;margin-top:-6px;background:var(--amber);border:0;clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%);box-shadow:0 0 8px var(--amber)}
+#vol::-moz-range-track{height:10px;background:repeating-linear-gradient(115deg,#33181a 0 7px,#050202 7px 10px);border:1px solid var(--cyan)}
+#vol::-moz-range-progress{height:10px;background:repeating-linear-gradient(115deg,var(--red) 0 7px,#050202 7px 10px)}
+#vol::-moz-range-thumb{width:10px;height:22px;border:0;border-radius:0;background:var(--amber)}
+#vol:focus-visible{outline:1px solid var(--cyan)}
+
+/* themes: one tint over the whole desktop, map and watcher included */
+body.amber,body.green,body.vfd{background:#000}
+body.amber main{filter:grayscale(1) brightness(1.25) sepia(1) saturate(4) hue-rotate(-8deg)}
+body.green main{filter:grayscale(1) brightness(1.2) sepia(1) saturate(4) hue-rotate(70deg)}
+body.vfd main{filter:grayscale(1) brightness(1.25) sepia(1) saturate(3.5) hue-rotate(125deg)}
+body.vfd.fx::before{background:radial-gradient(circle,transparent 45%,rgba(0,0,0,.55) 75%) 0 0/4px 4px}
+body.vfd.fx::after{display:none}
+
+#deed{grid-column:1/-1;align-self:end;margin:0;color:var(--teal);text-align:center}
+.slot button{display:block;width:100%;margin-top:2px;padding:0 .2em}
 </style>
 </head>
 <body class="fx">
-<section id="power"><h1>EKADIN</h1><p>Personal Systems Division</p><button id="powerBtn">⏻ Power on</button></section>
+<section id="power"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4L90 27V73L50 96L10 73V27Z" fill="#160506" stroke="#ff3b47" stroke-width="5"/><path d="M32 30H70L64 39H32ZM32 46H58L52 55H32ZM32 62H70L64 71H32Z" fill="#ffb23e"/><circle cx="70" cy="50" r="5" fill="#59dfff"/></svg><h1>EKADIN</h1><p class="zh">艾卡丁公司</p><p>Personal Systems Division</p><button id="powerBtn">⏻ Power on 啟動</button></section>
 <section id="boot" class="hidden"><div id="log" aria-live="polite"></div><button id="skip">Skip</button></section>
 
 <main class="hidden">
-  <header><h1>EKADIN</h1><div class="row"><button id="soundBtn"></button><button id="fxBtn"></button></div></header>
+  <header><div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4L90 27V73L50 96L10 73V27Z" fill="#160506" stroke="#ff3b47" stroke-width="5"/><path d="M32 30H70L64 39H32ZM32 46H58L52 55H32ZM32 62H70L64 71H32Z" fill="#ffb23e"/><circle cx="70" cy="50" r="5" fill="#59dfff"/></svg><h1>EKADIN</h1><span class="zh">艾卡丁公司 · 明日科技</span></div><div class="row"><button id="soundBtn"></button><button id="fxBtn"></button></div></header>
 
-  <section class="win" id="clockWin"><h2>Chrono // <span id="place"></span></h2><div class="in">
+  <section class="win" id="clockWin"><h2><span>Chrono <span class="zh">時鐘</span></span><span id="place"></span></h2><div class="in">
     <div id="digits" role="timer"></div>
     <div><span id="date"></span></div>
     <div id="wx">Scanning the sky...</div>
     <div class="row" id="cityBtns"></div>
   </div></section>
 
-  <section class="win" id="mapWin"><h2>Sat-track</h2><div id="map"></div></section>
+  <section class="win" id="mapWin"><h2>Sat-track <span class="zh">衛星追蹤</span></h2><div id="map"></div></section>
 
-  <section class="win" id="eyeWin"><h2>Watcher</h2><div class="in">
+  <section class="win" id="eyeWin"><h2><span>Watcher <span class="zh">監視者</span></span><button id="petBtn"></button></h2><div class="in">
     <svg id="eye" viewBox="0 0 200 120" role="img" aria-label="An eye looking around">
       <defs><clipPath id="lids"><path id="lidClip" d="M10 60Q100-15 190 60Q100 135 10 60Z"/></clipPath>
       <radialGradient id="ig"><stop offset=".3" stop-color="#59dfff"/><stop offset="1" stop-color="#07323f"/></radialGradient></defs>
@@ -125,21 +175,52 @@ dialog::backdrop{background:rgba(0,0,0,.8)}
       </g>
       <path id="lidLine" d="M10 60Q100-15 190 60Q100 135 10 60Z" fill="none" stroke="#ff3b47" stroke-width="3"/>
     </svg>
+    <svg id="cat" class="hidden" viewBox="0 0 200 140" role="img" aria-label="A cute cat looking around">
+      <path d="M45 66L48 8L86 36M155 66L152 8L114 36" fill="#ffb23e" stroke="#ffb23e" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M55 40L56 20L73 34M145 40L144 20L127 34" fill="#ff8a9a"/>
+      <ellipse cx="100" cy="82" rx="68" ry="54" fill="#ffb23e"/>
+      <g class="lids"><ellipse cx="72" cy="74" rx="17" ry="19" fill="#fff"/><ellipse cx="128" cy="74" rx="17" ry="19" fill="#fff"/>
+        <g class="gaze" id="catGaze"><circle cx="72" cy="75" r="12" fill="#10242a"/><circle cx="128" cy="75" r="12" fill="#10242a"/><circle cx="76" cy="70" r="4" fill="#fff"/><circle cx="132" cy="70" r="4" fill="#fff"/></g></g>
+      <ellipse cx="52" cy="98" rx="10" ry="6" fill="#ff8a9a"/><ellipse cx="148" cy="98" rx="10" ry="6" fill="#ff8a9a"/>
+      <path d="M94 92H106L100 99Z" fill="#c4293a"/><path d="M84 103Q92 113 100 101Q108 113 116 103" fill="none" stroke="#3a1508" stroke-width="3" stroke-linecap="round"/>
+      <path d="M46 90L12 84M47 101L14 108M154 90L188 84M153 101L186 108" stroke="#fff" stroke-width="2"/>
+    </svg>
   </div></section>
 
-  <section class="win" id="bipWin"><h2>Bip // assistant unit</h2><div class="in">
+  <section class="win" id="bipWin"><h2>Bip // assistant <span class="zh">助理</span></h2><div class="in">
     <div id="face"></div><p id="speech" aria-live="polite"></p>
-    <div class="row"><button data-say="advice">Advice</button><button data-say="quote">Quote</button><button data-say="weather">Weather</button></div>
+    <div class="answers hidden" id="answers"></div>
+    <div class="row" id="bipBtns"><button id="dayBtn">Score my day</button><button id="vkBtn">Voight-Kampff</button><button data-say="advice">Advice</button><button data-say="quote">Quote</button></div>
     <form id="ask"><input id="askIn" placeholder="Talk to Bip..." autocomplete="off" aria-label="Message Bip"></form>
   </div></section>
 
-  <section class="win" id="attrWin"><h2>Attributes</h2><div class="in">
+  <section class="win" id="attrWin"><h2>S.P.E.C.I.A.L.</h2><div class="in">
     <div id="stats"></div>
-    <div class="row"><button id="cardBtn">▣ Make ID card</button></div>
+    <div class="row"><button id="cardBtn">▣ Make ID card</button><button id="resetBtn">Reset</button></div>
   </div></section>
 
-  <section class="win" id="linkWin"><h2>Implant links</h2><div class="in" id="links"></div></section>
-  <section class="win" id="noteWin"><h2>Data shard</h2><textarea id="pad" placeholder="Notes save as you type" aria-label="Notes"></textarea></section>
+  <section class="win" id="linkWin"><h2>Implants</h2><div class="in"><div class="implants">
+    <div id="left"></div>
+    <svg id="mesh" viewBox="0 0 100 220" aria-label="Wireframe human">
+      <defs><path id="man" d="M50 6C62 6 66 16 64 26C63 33 58 37 57 40L58 45L76 52C81 56 82 62 83 72L88 103L93 126L87 129L79 106L71 76L68 92L65 112L70 130L68 164L65 208L70 215H56L55 208L53 166L50 130L47 166L45 208L44 215H30L35 208L32 164L30 130L35 112L32 92L29 76L21 106L13 129L7 126L12 103L17 72C18 62 19 56 24 52L42 45L43 40C42 37 37 33 36 26C34 16 38 6 50 6Z"/>
+      <clipPath id="inside"><use href="#man"/></clipPath></defs>
+      <g id="wires" clip-path="url(#inside)" fill="none" stroke="#59dfff" stroke-width=".6" opacity=".75"></g>
+      <use href="#man" fill="none" stroke="#59dfff" stroke-width="1.4"/>
+      <g fill="#ff3b47"><circle cx="50" cy="20" r="3"/><circle cx="50" cy="68" r="3"/><circle cx="12" cy="120" r="3"/><circle cx="88" cy="120" r="3"/></g>
+    </svg>
+    <div id="right"></div>
+    <p id="deed" aria-live="polite">Hands: press for a good deed.</p>
+  </div></div></section>
+  <section class="win" id="noteWin"><h2>Data shard <span class="zh">記事</span></h2><textarea id="pad" placeholder="Notes save as you type" aria-label="Notes"></textarea></section>
+  <section class="win" id="radioWin"><h2>Radio <span class="zh">電台</span></h2><div class="in">
+    <div id="radioState" aria-live="polite">Pick a station</div>
+    <div class="row"><button id="stopBtn">■ Stop</button><input id="vol" type="range" min="0" max="1" step=".05" value=".6" aria-label="Volume"></div>
+    <form id="find"><input id="findIn" placeholder="Search stations, e.g. BBC, jazz" aria-label="Search radio stations"></form>
+    <div id="stations"></div>
+  </div></section>
+  <section class="win" id="trainWin"><h2><span>NCART departures</span><span id="trainClock"></span></h2><div class="in">
+    <table><tbody id="trains"></tbody></table><div id="announce" aria-live="polite"></div>
+  </div></section>
   <section class="win" id="newsWin"><button id="newsBtn"></button><div id="tape"><div id="tapeIn">Tuning feed...</div></div></section>
 </main>
 
@@ -147,6 +228,7 @@ dialog::backdrop{background:rgba(0,0,0,.8)}
   <div class="cardgrid">
     <form id="cardForm">
       <label>Name<input name="who" maxlength="22" placeholder="Your name"></label>
+      <label>Age<input name="age" type="number" min="1" max="999" placeholder="Optional"></label>
       <label>Job title<input name="role" maxlength="28" placeholder="Netrunner"></label>
       <label>Base<select name="base"></select></label>
       <label>About<input name="bio" maxlength="60" placeholder="One line about you"></label>
@@ -162,19 +244,45 @@ dialog::backdrop{background:rgba(0,0,0,.8)}
 /* ===== EDIT ME ===== */
 const GUARDIAN_KEY = ""; // free key from open-platform.theguardian.com gives world headlines
 const CITIES = [
-  {name:"Edinburgh, Scotland", short:"Edinburgh", zone:"Europe/London", lat:55.953, lon:-3.188, unit:"celsius", sym:"°C"},
-  {name:"Solon, Ohio", short:"Solon", zone:"America/New_York", lat:41.390, lon:-81.441, unit:"fahrenheit", sym:"°F"},
-  {name:"Dubai, UAE", short:"Dubai", zone:"Asia/Dubai", lat:25.205, lon:55.271, unit:"celsius", sym:"°C"}
+  {name:"Edinburgh, Scotland", zh:"愛丁堡", short:"Edinburgh", zone:"Europe/London", lat:55.953, lon:-3.188, unit:"celsius", sym:"°C"},
+  {name:"Solon, Ohio", zh:"梭倫", short:"Solon", zone:"America/New_York", lat:41.390, lon:-81.441, unit:"fahrenheit", sym:"°F"},
+  {name:"Dubai, UAE", zh:"杜拜", short:"Dubai", zone:"Asia/Dubai", lat:25.205, lon:55.271, unit:"celsius", sym:"°C"},
+  {name:"Hong Kong", zh:"香港", short:"Hong Kong", zone:"Asia/Hong_Kong", lat:22.319, lon:114.169, unit:"celsius", sym:"°C"}
 ];
 const SLOTS = [
-  ["Cortex",[["Wikipedia","https://wikipedia.org"],["GitHub","https://github.com"]]],
-  ["Optics",[["YouTube","https://youtube.com"],["Twitch","https://twitch.tv"]]],
+  ["Cortex",[["Random wiki","https://en.wikipedia.org/wiki/Special:Random"],["GitHub","https://github.com"]]],
+  ["Optics",[]],
   ["Comms",[["Gmail","https://mail.google.com"],["Discord","https://discord.com/app"]]],
-  ["Hands",[["CodePen","https://codepen.io"],["MDN","https://developer.mozilla.org"]]]
+  ["Hands",[]]
 ];
-const STATS = ["Body","Mind","Craft","Social"];
+const STATS = ["Strength","Perception","Endurance","Charisma","Intelligence","Agility","Luck"];
+
 // made-up in-world headlines
 const SIM_NEWS = [
+  "Mojave: Goodsprings saloon reports record sarsaparilla sales",
+  "New Vegas Strip dims lights for one minute, blames a fuse",
+  "NCR tax office lost in sandstorm; locals offer no help looking",
+  "Securitron on the Strip learns a second smile",
+  "Courier delivers parcel on time, town stunned",
+  "Freeside bakery swaps bottle caps for a loyalty card",
+  "Hoover Dam tour cancelled due to one very stubborn bighorner",
+  "Primm rollercoaster declared mostly safe, on Tuesdays",
+  "Novac dinosaur statue voted best neighbour",
+  "Caravan guard claims deathclaw only wanted directions",
+  "NCART apologises after train announces its own feelings",
+  "Watson noodle stall awarded three neon stars",
+  "Westbrook residents vote to dim billboard by one percent",
+  "Ekadin patches Bip; he now says beep with more confidence",
+  "Heywood rooftop garden grows its first real tomato",
+  "Santo Domingo power grid blinks, millions reset their clocks",
+  "Pacifica ferry delayed by unusually relaxed seagull",
+  "City Center vending machine elected employee of the month",
+  "Synthetic cat adopts office, refuses to sign paperwork",
+  "Weather bureau forecasts rain, then more rain, then rain",
+  "Archivists recover ancient file format from year 2026",
+  "Ekadin denies building a second, moodier Bip",
+  "Subway busker's theremin mistaken for security alarm",
+  "Study finds netrunners still forget to drink water",
   "Ekadin unveils toaster with opinions; recall expected",
   "Night market reports shortage of left-handed cyber arms",
   "Rain over Sector 9 now 4% coffee, officials confirm",
@@ -184,6 +292,9 @@ const SIM_NEWS = [
   "Neon sign repair crews declare a very busy winter"
 ];
 const ADVICE = [
+  "Heavy day? \"Cast all your anxiety on Him, because He cares for you.\" (1 Peter 5:7, BSB) Name one worry and hand it over.",
+  "\"Today has enough trouble of its own.\" (Matthew 6:34, BSB) Do today's part only.",
+  "\"A joyful heart is good medicine\" (Proverbs 17:22, BSB). Go and find something that makes you laugh.",
   "Start with five minutes. Momentum is cheaper than motivation.",
   "Drink some water. Your wetware is not self-cooling.",
   "Save your work. Then save it somewhere else.",
@@ -194,6 +305,12 @@ const ADVICE = [
   "Sleep is a firmware update. Do not postpone it again."
 ];
 const QUOTES = [
+  "\"I can do all things through Christ who gives me strength.\" (Philippians 4:13, BSB)",
+  "\"Trust in the LORD with all your heart, and lean not on your own understanding.\" (Proverbs 3:5, BSB)",
+  "\"This is the day that the LORD has made; we will rejoice and be glad in it.\" (Psalm 118:24, BSB)",
+  "\"God is our refuge and strength, an ever-present help in times of trouble.\" (Psalm 46:1, BSB)",
+  "\"Your word is a lamp to my feet and a light to my path.\" (Psalm 119:105, BSB)",
+  "\"Come to Me, all you who are weary and burdened, and I will give you rest.\" (Matthew 11:28, BSB)",
   "\"Well begun is half done.\" (proverb)",
   "\"Fortune favours the bold.\" (Latin proverb)",
   "\"Know thyself.\" (Delphic maxim)",
@@ -228,7 +345,7 @@ const sfx = {
 
 /* ---- boot ---- */
 let booted=false;
-const LINES=["EKADIN BIOS v5.0","(c) Ekadin Corporation","","MEMORY CHECK ........ 640K OK","PHOSPHOR WARMUP ..... OK","SAT-TRACK ........... LOCKED","THE WATCHER ......... AWAKE","WAKING BIP .......... beep?","","WELCOME, OPERATOR."];
+const LINES=["EKADIN BIOS v5.0","(c) Ekadin Corporation","","MEMORY CHECK ........ 640K OK","PHOSPHOR WARMUP ..... OK","SAT-TRACK ........... LOCKED","THE WATCHER ......... AWAKE","WAKING BIP .......... beep?","","WELCOME, OPERATOR.  歡迎，操作員。"];
 $("#powerBtn").onclick=async()=>{
   const AC=window.AudioContext||window.webkitAudioContext;
   if(AC){audio=new AC();audio.resume()}
@@ -244,7 +361,7 @@ $("#skip").onclick=start;
 function start(){
   if(booted)return;booted=true;
   $("#boot").classList.add("hidden");$("main").classList.remove("hidden");
-  sfx.ready();initMap();say("Bip online. How can I help, operator?");
+  sfx.ready();initMap();say("你好! Bip online. How can I help, operator?");
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -278,8 +395,9 @@ function tick(){
   const t=timeNow();
   [...t.replace(/\D/g,"")].forEach((n,i)=>[...digits[i].children].forEach((s,j)=>s.classList.toggle("lit",ON[n].includes(j))));
   $("#digits").setAttribute("aria-label",t);
-  $("#place").textContent=CITIES[city].name;
-  $("#date").textContent=fmt({weekday:"long",day:"numeric",month:"long",timeZoneName:"short"});
+  $("#place").textContent=CITIES[city].name+" "+CITIES[city].zh;
+  // same day and weekday as real life, year shifted 50 ahead (2026 shows as 2076)
+  $("#date").textContent=fmt({weekday:"long",day:"numeric",month:"long"})+" "+(Number(fmt({year:"numeric"}))+50)+" · "+fmt({timeZoneName:"short"}).split(", ").pop().split(" ").pop();
 }
 CITIES.forEach((c,i)=>{
   const b=document.createElement("button");b.textContent=c.short;
@@ -322,19 +440,21 @@ async function getWeather(){
 }
 tick();setInterval(tick,500);showCity();getWeather();setInterval(getWeather,15*60*1000);
 
-/* ---- eye ---- */
-let lastMove=0;
-const eyeAt=(x,y)=>$("#iris").style.transform=`translate(${x}px,${y}px)`;
-$("#iris").style.transition="transform .18s ease-out";
+/* ---- watcher: eye or cat ---- */
+let lastMove=0,pet=load("pet","eye");
+function eyeAt(x,y){$("#iris").style.transform=`translate(${x}px,${y}px)`;$("#catGaze").style.transform=`translate(${x*.14}px,${y*.35}px)`}
+function showPet(){$("#eye").classList.toggle("hidden",pet==="cat");$("#cat").classList.toggle("hidden",pet!=="cat");$("#petBtn").textContent=pet==="cat"?"Eye 眼":"Cat 貓"}
+$("#petBtn").onclick=()=>{pet=pet==="cat"?"eye":"cat";save("pet",pet);showPet();if(pet==="cat")tone(500,.35,"triangle",.07,0,850)};
+showPet();$("#iris").classList.add("gaze");
 addEventListener("pointermove",e=>{
-  const r=$("#eye").getBoundingClientRect(),dx=e.clientX-r.x-r.width/2,dy=e.clientY-r.y-r.height/2,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/300);
+  const r=$(pet==="cat"?"#cat":"#eye").getBoundingClientRect(),dx=e.clientX-r.x-r.width/2,dy=e.clientY-r.y-r.height/2,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/300);
   lastMove=Date.now();eyeAt(dx/d*42*k,dy/d*16*k);
 });
 setInterval(()=>{if(Date.now()-lastMove>2500){eyeAt(Math.random()*80-40,Math.random()*28-14);$("#pupil").setAttribute("r",10+Math.random()*7)}},1400);
 (function blink(){
   const open="M10 60Q100-15 190 60Q100 135 10 60Z",shut="M10 60Q100 58 190 60Q100 62 10 60Z";
   const set=d=>{$("#lidClip").setAttribute("d",d);$("#lidLine").setAttribute("d",d)};
-  setTimeout(()=>{set(shut);setTimeout(()=>{set(open);blink()},130)},2000+Math.random()*4000);
+  setTimeout(()=>{set(shut);$("#cat").classList.add("blink");setTimeout(()=>{set(open);$("#cat").classList.remove("blink");blink()},130)},2000+Math.random()*4000);
 })();
 
 /* ---- Bip ---- */
@@ -348,6 +468,7 @@ function say(text){
   },28);
 }
 function respond(q){
+  $("#face").classList.remove("hidden");
   q=q.toLowerCase();
   if(q.includes("weather"))say(reports[city]||"Still scanning the sky.");
   else if(q.includes("quote"))say(pick(QUOTES));
@@ -359,14 +480,213 @@ function respond(q){
 $("#ask").onsubmit=e=>{e.preventDefault();const v=$("#askIn").value.trim();if(v)respond(v);$("#askIn").value=""};
 face(false);
 
+/* ---- Voight-Kampff (a game, not a real test) ---- */
+// each answer is [text, empathy points]; questions are written for Ekadin
+const VK=[
+ ["A moth is trapped inside your lamp shade. You...",[["Carry it to the window",2],["Turn the lamp off and wait",1],["Calculate its wattage",0]]],
+ ["A friend shows you a terrible drawing they are proud of.",[["Find something in it to praise",2],["Ask how they made it",1],["File a defect report",0]]],
+ ["An old vending machine says it is lonely.",[["Stay and chat a minute",2],["Buy something, to be polite",1],["Request a refund",0]]],
+ ["Rain. A stranger has no umbrella. You have one.",[["Share it",2],["Point to a doorway",1],["Admire your own dryness",0]]],
+ ["You find a child's lost toy robot on the tram.",[["Try to find the owner",2],["Hand it to the driver",1],["Harvest the batteries",0]]],
+ ["Your colleague's plant is wilting while they are away.",[["Water it",2],["Send them a photo",1],["Note the time of death",0]]],
+ ["A small dog is wearing a very serious little coat.",[["Tell the dog it looks great",2],["Smile quietly",1],["Query the coat's purpose",0]]]
+];
+let vk=null;
+function endTest(){vk=null;day=null;$("#answers").classList.add("hidden");$("#bipBtns").classList.remove("hidden");$("#ask").classList.remove("hidden");$("#face").classList.remove("hidden")}
+function askVK(){
+  const [q,opts]=vk.list[vk.i];
+  say(`[${vk.i+1}/5] ${q}`);
+  const choices=[...opts].sort(()=>Math.random()-.5).map(([t,pts])=>{
+    const b=document.createElement("button");b.textContent=t;
+    b.onclick=()=>{
+      vk.score+=pts;vk.ms+=Date.now()-vk.at;vk.i++;
+      $("#pupil").setAttribute("r",pts===2?19:pts?13:7);lastMove=Date.now();
+      if(vk.i<5)return askVK();
+      const {score,ms}=vk,secs=(ms/5000).toFixed(1);endTest();
+      say(`Score ${score}/10, average reply ${secs}s. `+(score>=8?"Verdict: HUMAN 人類. Bip is relieved.":score>=5?"Verdict: INCONCLUSIVE. Please pet a dog and retest.":"Verdict: REPLICANT suspected. Or possibly a toaster."));
+    };
+    return b;
+  });
+  const stop=document.createElement("button");stop.textContent="Stop test";stop.onclick=()=>{endTest();say("Test stopped. Your secrets are safe.")};
+  $("#answers").replaceChildren(...choices,stop);vk.at=Date.now();
+}
+/* ---- day score: [area, question, [[answer, points]]], 100 points in total ---- */
+const DAY=[
+ ["Activity","How many steps today?",[["8,000 or more",10],["5,000 to 8,000",8],["2,000 to 5,000",5],["Under 2,000",2]]],
+ ["Activity","Any exercise?",[["45 minutes or more",10],["20 to 45 minutes",9],["A little",5],["Rest or none",2]]],
+ ["Nutrition","Did you eat regular meals?",[["Yes",8],["Mostly",5],["Not really",1]]],
+ ["Nutrition","Any fruit or vegetables?",[["Plenty",6],["Some",4],["None",0]]],
+ ["Nutrition","Enough to drink?",[["Yes",6],["Could be more",3],["Barely",0]]],
+ ["Spirit","Did you pray?",[["Yes, unhurried",10],["Briefly",7],["Not today",0]]],
+ ["Spirit","Did you read your Bible?",[["A chapter or more",10],["A few verses",7],["Not today",0]]],
+ ["Social","Time with other people?",[["A real conversation",20],["A short chat",13],["Messages only",7],["None",0]]],
+ ["Mind","How has your mood been?",[["Good",8],["Okay",6],["Low",3],["Very low",0]]],
+ ["Mind","How stressed did you feel?",[["Calm",6],["A bit",4],["Overwhelmed",1]]],
+ ["Mind","How rested do you feel?",[["Rested",6],["Tired",3],["Exhausted",1]]]
+];
+const MAX={Activity:20,Nutrition:20,Spirit:20,Social:20,Mind:20};
+let day=null;
+function askDay(){
+  const [area,q,opts]=DAY[day.i];
+  say(`[${day.i+1}/${DAY.length}] ${q}`);
+  const choices=opts.map(([t,pts])=>{
+    const b=document.createElement("button");b.textContent=t;
+    b.onclick=()=>{
+      day.area[area]=(day.area[area]||0)+pts;
+      if(t==="Very low"||t==="Overwhelmed")day.care=true;
+      if(++day.i<DAY.length)return askDay();
+      finishDay();
+    };
+    return b;
+  });
+  const stop=document.createElement("button");stop.textContent="Stop";stop.onclick=()=>{endTest();say("No problem. We can do it later.")};
+  $("#answers").replaceChildren(...choices,stop);
+}
+function finishDay(){
+  const {area,care}=day,total=Object.values(area).reduce((a,b)=>a+b,0);
+  const low=Object.keys(MAX).sort((a,b)=>area[a]-area[b])[0];
+  const tips={Activity:"A short walk tomorrow would help.",Nutrition:"Plan one proper meal tomorrow.",Spirit:"\"Come to Me... and I will give you rest.\" (Matthew 11:28, BSB)",Social:"Send one person a hello tomorrow.",Mind:"Make some quiet time and get to bed early."};
+  const history=load("days",{});history[fmt({day:"2-digit",month:"2-digit",year:"numeric"})]=total;save("days",history);
+  endTest();$("#face").classList.add("hidden"); // more room for the report
+  say(`Today: ${total}/100. `+Object.keys(MAX).map(k=>`${k} ${area[k]}/${MAX[k]}`).join(", ")+". "+
+    (care?"That sounds like a hard day, and the number is not a judgement of you. Please tell someone you trust how you are. In the UK or Ireland, Samaritans are on 116 123. In the US, call or text 988.":total===100?"A full house. Wonderful day.":tips[low]));
+}
+$("#dayBtn").onclick=()=>{
+  day={i:0,area:{},care:false};
+  for(const id of ["#bipBtns","#ask","#face"])$(id).classList.add("hidden");
+  $("#answers").classList.remove("hidden");askDay();
+};
+$("#vkBtn").onclick=()=>{
+  vk={list:[...VK].sort(()=>Math.random()-.5).slice(0,5),i:0,score:0,ms:0};
+  for(const id of ["#bipBtns","#ask","#face"])$(id).classList.add("hidden");
+  $("#answers").classList.remove("hidden");askVK();
+};
+
 /* ---- links, notes ---- */
-SLOTS.forEach(([name,links])=>{
-  const p=document.createElement("p");
-  p.innerHTML=`<b>${name}</b> `+links.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(" / ");
-  $("#links").append(p);
+SLOTS.forEach(([name,links],i)=>{
+  const d=document.createElement("div");d.className="slot";
+  d.innerHTML=`<b>${name}</b>`+links.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join("");
+  $(i%2?"#right":"#left").append(d);
 });
+/* Optics: screen themes */
+const THEMES=[["mix","Mixed"],["amber","Amber CRT"],["green","Green CRT"],["vfd","VFD"]];
+const slot=name=>[...document.querySelectorAll(".slot")].find(d=>d.querySelector("b").textContent===name);
+function setTheme(t){
+  document.body.classList.remove("amber","green","vfd");
+  if(t!=="mix")document.body.classList.add(t);
+  save("theme",t);
+  slot("Optics").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.theme===t));
+}
+for(const [id,label] of THEMES){
+  const b=document.createElement("button");b.textContent=label;b.dataset.theme=id;
+  b.onclick=()=>{setTheme(id);if(id!=="mix"){document.body.classList.add("fx");save("fx",true);labels()}sfx.crt()};
+  slot("Optics").append(b);
+}
+setTheme(load("theme","mix"));
+
+/* Hands: good deeds by the fruit of the Spirit (Galatians 5:22-23) */
+const FRUIT={
+  "Love":["Tell someone plainly that you care about them.","Pray for a person by name.","Do a chore for someone without being asked."],
+  "Joy":["Write down three things you are thankful for.","Put on a song of praise and sing along.","Share good news with a friend."],
+  "Peace":["Apologise for something small you left unsettled.","Sit quietly for five minutes and pray.","Let one argument go."],
+  "Patience":["Let someone finish before you reply.","Choose the longer queue and do not grumble.","Give a slow reply some grace."],
+  "Kindness":["Send an encouraging message.","Hold the door and greet someone by name.","Offer to help a neighbour."],
+  "Goodness":["Give something useful to a charity.","Pick up litter you did not drop.","Be honest where a shortcut would be easier."],
+  "Faithfulness":["Keep a promise you have been putting off.","Read a chapter of your Bible.","Check in on someone you said you would."],
+  "Gentleness":["Lower your voice when you disagree.","Correct someone softly, or not at all.","Speak to yourself as kindly as to a friend."],
+  "Self-control":["Put your phone away for thirty minutes.","Go to bed on time tonight.","Finish one task before starting another."]
+};
+let lastFruit="";
+const deed=document.createElement("button");deed.textContent="Good deed";
+deed.onclick=()=>{
+  lastFruit=pick(Object.keys(FRUIT).filter(f=>f!==lastFruit));
+  $("#deed").textContent=`${lastFruit}: ${pick(FRUIT[lastFruit])}`;
+};
+slot("Hands").append(deed);
+
+let wires="";
+for(let y=8;y<220;y+=7)wires+=`<path d="M0 ${y}Q50 ${y+9} 100 ${y}"/>`;
+for(let x=-20;x<=120;x+=10)wires+=`<path d="M50 0Q${x} 110 ${50+(x-50)*.6} 220"/>`;
+$("#wires").innerHTML=wires;
 $("#pad").value=load("notes","");
 $("#pad").oninput=e=>{save("notes",e.target.value);sfx.type()};
+
+/* ---- radio: real internet stations ---- */
+const PRESETS=["groovesalad:Groove Salad (ambient)","defcon:DEF CON Radio (electronic)","dronezone:Drone Zone (space)","u80s:Underground 80s","secretagent:Secret Agent (spy lounge)"]
+  .map(x=>{const [id,name]=x.split(":");return {name:"SomaFM "+name,url:`https://ice1.somafm.com/${id}-128-mp3`}});
+const player=new Audio();player.volume=.6;
+let tuned="";
+function listStations(list){
+  $("#stations").replaceChildren(...list.map(st=>{
+    const b=document.createElement("button");b.textContent=st.name;b.title=st.name;
+    b.onclick=()=>{
+      tuned=st.name;$("#radioState").textContent="Tuning: "+tuned;
+      player.src=st.url;player.play().catch(()=>$("#radioState").textContent="Could not play "+st.name);
+      [...$("#stations").children].forEach(x=>x.classList.toggle("on",x===b));
+    };
+    return b;
+  }));
+}
+player.onplaying=()=>$("#radioState").textContent="▶ "+tuned;
+player.onerror=()=>{if(tuned)$("#radioState").textContent="Station offline, try another"};
+$("#stopBtn").onclick=()=>{tuned="";player.pause();player.removeAttribute("src");player.load();$("#radioState").textContent="Radio off"};
+$("#vol").oninput=e=>{player.volume=e.target.value;e.target.style.setProperty("--fill",e.target.value*100+"%")};
+$("#find").onsubmit=async e=>{
+  e.preventDefault();const q=$("#findIn").value.trim();
+  if(!q){listStations(PRESETS);return}
+  $("#radioState").textContent="Searching...";
+  for(const host of ["de1","nl1","at1"]){
+    try{
+      const r=await fetch(`https://${host}.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(q)}&is_https=true&hidebroken=true&order=clickcount&reverse=true&limit=15`);
+      if(!r.ok)continue;
+      const found=(await r.json()).filter(x=>x.url_resolved&&!x.hls).map(x=>({name:x.name.trim()+(x.countrycode?` (${x.countrycode})`:""),url:x.url_resolved}));
+      listStations(found);$("#radioState").textContent=found.length?`${found.length} stations found`:"No stations found";return;
+    }catch{}
+  }
+  $("#radioState").textContent="Search uplink failed";
+};
+listStations(PRESETS);
+
+/* ---- NCART: invented timetable driven by the real clock ---- */
+// [line, destination, minutes between trains, offset, platform]
+const LINES_N=[["A","Watson",7,1,1],["B","City Center",5,3,2],["C","Westbrook",9,4,3],["D","Heywood",11,2,4],["E","Santo Domingo",13,6,5],["F","Pacifica",17,9,6]];
+// same train always gets the same delay, even after a reload
+function delayFor(line,slot){const h=((slot*2654435761+line.charCodeAt(0)*97003)>>>0)%100;return h<72?0:h<94?2+h%5:10+h%9}
+const hhmm=ms=>new Intl.DateTimeFormat("en-GB",{timeZone:CITIES[city].zone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(ms);
+let departures=[],lastNote=0,noteNo=0,spokenFor="";
+function drawTrains(){
+  const now=Date.now(),mins=now/60000;
+  departures=LINES_N.map(([line,to,every,off,plat])=>{
+    let slot=Math.floor((mins-off)/every)-4,due,late;
+    do{slot++;due=slot*every+off;late=delayFor(line,slot)}while(due+late<=mins);
+    return {line,to,plat,due:due*60000,late,wait:Math.ceil(due+late-mins)};
+  }).sort((a,b)=>a.wait-b.wait);
+  $("#trains").replaceChildren(...departures.slice(0,4).map(d=>{
+    const tr=document.createElement("tr");
+    const status=d.late?`Late ${d.late}m`:"On time";
+    for(const t of [hhmm(d.due),`${d.line} · ${d.to}`,`P${d.plat}`,d.wait<=1?"Due":d.wait+"m",status]){const td=document.createElement("td");td.textContent=t;tr.append(td)}
+    if(d.late)tr.lastChild.className="late";
+    return tr;
+  }));
+  $("#trainClock").textContent=hhmm(now);
+  if(now-lastNote>12000){lastNote=now;announce()}
+}
+function announce(){
+  const next=departures[0],late=departures.find(d=>d.late);
+  const notes=[
+    `The next train to ${next.to} leaves from platform ${next.plat}.`,
+    late?`We are sorry: the ${late.line} line to ${late.to} is delayed by ${late.late} minutes.`:"All NCART lines are running on time.",
+    "Mind the gap between the train and the platform.",
+    "Please keep cyberware volume low in the quiet carriage.",
+    "Unattended luggage may be removed by drone.",
+    "Please give up priority seats to anyone who needs them."
+  ];
+  $("#announce").textContent="📢 "+notes[noteNo++%notes.length];
+  // chime once when a train becomes due
+  const key=next.line+next.due;
+  if(next.wait<=1&&key!==spokenFor){spokenFor=key;[784,659,523].forEach((f,i)=>tone(f,.3,"sine",.05,i*.25))}
+}
+drawTrains();setInterval(drawTrains,1000);
 
 /* ---- news ---- */
 let sim=load("sim",false);
@@ -381,8 +701,8 @@ async function liveNews(){
   return (await r.json()).hits.map(h=>[h.title,"https://news.ycombinator.com/item?id="+h.objectID]);
 }
 async function getNews(){
-  let items,label=sim?"Sim news (fiction)":GUARDIAN_KEY?"Live: Guardian":"Live: Hacker News";
-  if(!sim)try{items=await liveNews()}catch{label="Offline: sim news (fiction)"}
+  let items,label=sim?"Lanhauk Post":GUARDIAN_KEY?"Live: Guardian":"Live: Hacker News";
+  if(!sim)try{items=await liveNews()}catch{label="Lanhauk Post"}
   if(!items)items=SIM_NEWS.map(t=>[t]);
   $("#newsBtn").textContent=label;
   $("#tapeIn").replaceChildren(...items.map(([t,u])=>{
@@ -395,28 +715,34 @@ $("#newsBtn").onclick=()=>{sim=!sim;save("sim",sim);getNews()};
 getNews();setInterval(getNews,10*60*1000);
 
 /* ---- attributes ---- */
-const xp=load("xp",{});
-const level=n=>Math.floor((xp[n]||0)/10)+1;
+const xp=load("special",{}); // each runs from 1 to 10
+let armed;
+const val=n=>xp[n]||1;
 function drawStats(){
   $("#stats").replaceChildren(...STATS.map(n=>{
-    const v=xp[n]||0,d=document.createElement("div");d.className="stat";
-    d.innerHTML=`<span>${n} ${level(n)}</span><span class="bar">${Array.from({length:10},(_,i)=>`<i class="${i<v%10?"full":""}"></i>`).join("")}</span><span></span>`;
+    const v=val(n),d=document.createElement("div");d.className="stat";
+    d.innerHTML=`<span>${n}</span><span class="bar">${Array.from({length:10},(_,i)=>`<i class="${i<v?"full":""}"></i>`).join("")}</span><span></span>`;
     for(const [label,step] of [["−",-1],["+",1]]){
       const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-label",`${n} ${label}`);
-      b.onclick=()=>{xp[n]=Math.max(0,v+step);save("xp",xp);drawStats();if(step>0&&xp[n]%10===0)sfx.ready()};
+      b.onclick=()=>{xp[n]=Math.min(10,Math.max(1,v+step));save("special",xp);drawStats();if(step>0&&v===9)sfx.ready()};
       d.lastChild.append(b);
     }
     return d;
   }));
 }
 drawStats();
+$("#resetBtn").onclick=e=>{ // two clicks, so one slip cannot wipe progress
+  const b=e.currentTarget;
+  if(armed){clearTimeout(armed);armed=null;for(const k in xp)delete xp[k];save("special",xp);drawStats();b.textContent="Reset";return}
+  b.textContent="Sure?";armed=setTimeout(()=>{armed=null;b.textContent="Reset"},3000);
+};
 
 /* ---- ID card ---- */
 const form=$("#cardForm"),g=$("#card").getContext("2d");
 let photo=null;
 CITIES.forEach(c=>form.base.add(new Option(c.short)));
 const saved=load("card",{});
-for(const k of ["who","role","base","bio","avatar"])if(saved[k])form[k].value=saved[k];
+for(const k of ["who","age","role","base","bio","avatar"])if(saved[k])form[k].value=saved[k];
 const box=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
 const dot=(c,x,y,r)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
 const AVATARS={
@@ -430,15 +756,19 @@ function drawCard(){
   const grad=g.createLinearGradient(0,0,0,600);grad.addColorStop(0,"#4a040b");grad.addColorStop(1,"#000");box(grad,0,0,1000,600);
   g.strokeStyle="#ffb23e";g.lineWidth=6;g.strokeRect(14,14,972,572);
   const text=(t,x,y,size,color)=>{g.fillStyle=color;g.font=`${size}px VT323, monospace`;g.fillText(t,x,y,960-x)};
-  text("EKADIN CORPORATION",50,80,56,"#ff3b47");text("OPERATOR ID // NOVELTY CARD",52,115,28,"#59dfff");
+  text("EKADIN CORPORATION",50,80,56,"#ff3b47");
+  text("艾卡丁公司",600,116,32,"#ffb23e");
+  g.save();g.translate(850,35);g.scale(1.1,1.1);
+  g.fillStyle="#160506";g.strokeStyle="#ff3b47";g.lineWidth=5;const hex=new Path2D("M50 4L90 27V73L50 96L10 73V27Z");g.fill(hex);g.stroke(hex);
+  g.fillStyle="#ffb23e";g.fill(new Path2D("M32 30H70L64 39H32ZM32 46H58L52 55H32ZM32 62H70L64 71H32Z"));dot("#59dfff",70,50,5);g.restore();text("OPERATOR ID // NOVELTY CARD",52,115,28,"#59dfff");
   box("#050807",60,140,300,300);
   if(f.avatar==="photo"&&photo){const s=Math.min(photo.width,photo.height);g.drawImage(photo,(photo.width-s)/2,(photo.height-s)/2,s,s,60,140,300,300)}
   else (AVATARS[f.avatar]||AVATARS.visor)();
   g.strokeStyle="#4ff5d2";g.lineWidth=3;g.strokeRect(60,140,300,300);
   text(f.who||"UNNAMED",400,185,60,"#4ff5d2");
   text(f.role||"Operator",400,230,34,"#ffb23e");
-  text("Base: "+f.base,400,268,30,"#59dfff");
-  STATS.forEach((n,i)=>{const y=320+i*48;text(`${n} LVL ${level(n)}`,400,y,32,"#ffb23e");for(let j=0;j<10;j++)box(j<(xp[n]||0)%10?"#ff3b47":"#3a1216",650+j*30,y-22,25,22)});
+  text((f.age?"Age: "+f.age+"  //  ":"")+"Base: "+f.base,400,268,30,"#59dfff");
+  STATS.forEach((n,i)=>{const y=306+i*32;text(n,400,y,28,"#ffb23e");for(let j=0;j<10;j++)box(j<val(n)?"#ff3b47":"#3a1216",620+j*31,y-18,26,18);text(String(val(n)),935,y,28,"#4ff5d2")});
   text(f.bio||"",60,525,32,"#4ff5d2");
   for(let x=60,i=0;x<940;i++){const w=2+(i*7%5);box("#ffb23e",x,545,w,26);x+=w+4}
 }
