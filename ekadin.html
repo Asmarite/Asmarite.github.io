@@ -35,8 +35,8 @@ h1{color:var(--red)}
 /* the desktop: windows of different sizes filling one screen */
 main{height:100%;display:grid;gap:8px;padding:8px;
  grid-template-columns:minmax(0,3.1fr) minmax(0,2.8fr) minmax(0,2.6fr) minmax(0,2.5fr);
- grid-template-rows:auto minmax(0,1.15fr) minmax(0,1.05fr) minmax(0,.35fr) minmax(0,.95fr) auto;
- grid-template-areas:"head head head head" "clock clock eye map" "bip attr links map" "bip attr links radio" "train notes links radio" "news news news news"}
+ grid-template-rows:auto minmax(0,1.15fr) minmax(0,1.05fr) minmax(0,.35fr) minmax(0,1.05fr) auto;
+ grid-template-areas:"head head head head" "clock sign eye map" "bip attr links radio" "bip attr links radio" "train train links notes" "news news news news"}
 header{grid-area:head;display:flex;justify-content:space-between;align-items:center;gap:8px}
 header h1{font-size:1.4em}
 .win{display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid var(--amber);background:rgba(8,3,3,.82);box-shadow:0 0 14px rgba(255,59,71,.2)}
@@ -121,7 +121,9 @@ dialog::backdrop{background:rgba(0,0,0,.8)}
 #radioWin .in{display:flex;flex-direction:column;gap:4px}
 #stations{flex:1;min-height:2em;overflow:auto;display:flex;flex-direction:column;gap:3px}
 #stations button{flex:none;text-align:left;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#radioState{color:var(--teal)}
+#radioState{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0;text-transform:none}
+#radioWin .in{padding-top:.3em;padding-bottom:.2em}
+#stations{gap:2px!important}#stations button{padding:0 .5em;line-height:1.1}
 #trainWin{grid-area:train}
 #trainWin table{width:auto;line-height:1.1;border-collapse:collapse;color:var(--amber)}
 #trainWin td{padding:0 .5em 0 0;white-space:nowrap}
@@ -147,6 +149,16 @@ body.vfd.fx::after{display:none}
 
 #deed{grid-column:1/-1;align-self:end;margin:0;color:var(--teal);text-align:center}
 .slot button{display:block;width:100%;margin-top:2px;padding:0 .2em}
+#cityBtns{gap:3px}#cityBtns button{padding:0 .4em}
+#signWin{grid-area:sign;border-color:#3dff7a}
+#signWin .in{display:flex;background:#010402;overflow:hidden;padding:4px;cursor:pointer}
+#led{width:100%;height:100%;object-fit:contain}
+#trainWin .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:stretch}
+#trainWin .board{overflow:hidden}
+#announce{max-width:24em}
+#net{width:100%;height:100%;min-height:0}
+#net text{font:10px VT323,monospace;fill:var(--amber)}
+@media(max-width:900px),(max-height:560px){#signWin{min-height:220px}#net{height:180px}}
 </style>
 </head>
 <body class="fx">
@@ -161,6 +173,10 @@ body.vfd.fx::after{display:none}
     <div><span id="date"></span></div>
     <div id="wx">Scanning the sky...</div>
     <div class="row" id="cityBtns"></div>
+  </div></section>
+
+  <section class="win" id="signWin"><h2><span>Holo-sign <span class="zh">廣告</span></span><span id="signLabel"></span></h2><div class="in">
+    <canvas id="led" width="640" height="320" role="img" aria-label="Dot sign showing adverts and American football scores. Click for the next screen."></canvas>
   </div></section>
 
   <section class="win" id="mapWin"><h2>Sat-track <span class="zh">衛星追蹤</span></h2><div id="map"></div></section>
@@ -212,14 +228,14 @@ body.vfd.fx::after{display:none}
     <p id="deed" aria-live="polite">Hands: press for a good deed.</p>
   </div></div></section>
   <section class="win" id="noteWin"><h2>Data shard <span class="zh">記事</span></h2><textarea id="pad" placeholder="Notes save as you type" aria-label="Notes"></textarea></section>
-  <section class="win" id="radioWin"><h2>Radio <span class="zh">電台</span></h2><div class="in">
-    <div id="radioState" aria-live="polite">Pick a station</div>
+  <section class="win" id="radioWin"><h2><span>Radio <span class="zh">電台</span></span><span id="radioState" aria-live="polite">Pick a station</span></h2><div class="in">
     <div class="row"><button id="stopBtn">■ Stop</button><input id="vol" type="range" min="0" max="1" step=".05" value=".6" aria-label="Volume"></div>
     <form id="find"><input id="findIn" placeholder="Search stations, e.g. BBC, jazz" aria-label="Search radio stations"></form>
     <div id="stations"></div>
   </div></section>
   <section class="win" id="trainWin"><h2><span>NCART departures</span><span id="trainClock"></span></h2><div class="in">
-    <table><tbody id="trains"></tbody></table><div id="announce" aria-live="polite"></div>
+    <div class="board"><table><tbody id="trains"></tbody></table><div id="announce" aria-live="polite"></div></div>
+    <svg id="net" viewBox="0 0 300 130" role="img" aria-label="Schematic map of NCART lines with moving trains"></svg>
   </div></section>
   <section class="win" id="newsWin"><button id="newsBtn"></button><div id="tape"><div id="tapeIn">Tuning feed...</div></div></section>
 </main>
@@ -426,13 +442,14 @@ function showCity(){
 
 /* ---- weather ---- */
 const SKY=c=>c===0?"Clear":c<=3?"Cloudy":c<=48?"Fog":c<=57?"Drizzle":c<=67?"Rain":c<=77?"Snow":c<=82?"Showers":c<=86?"Snow showers":"Thunderstorms";
-let reports=[];
+let reports=[],skies=[];
 async function getWeather(){
   reports=await Promise.all(CITIES.map(async c=>{
     try{
       const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=${c.unit}&wind_speed_unit=mph`);
       if(!r.ok)throw 0;
       const w=(await r.json()).current;
+      skies[CITIES.indexOf(c)]={code:w.weather_code,temp:Math.round(w.temperature_2m),sym:c.sym};
       return `${c.short}: ${Math.round(w.temperature_2m)}${c.sym}, ${SKY(w.weather_code)}, wind ${Math.round(w.wind_speed_10m)} mph`;
     }catch{return `${c.short}: weather uplink failed`}
   }));
@@ -460,10 +477,11 @@ setInterval(()=>{if(Date.now()-lastMove>2500){eyeAt(Math.random()*80-40,Math.ran
 /* ---- Bip ---- */
 let typing;
 function face(t){$("#face").textContent=t?"[ ^ o ^ ]":"[ ^ _ ^ ]"}
-function say(text){
-  clearInterval(typing);$("#speech").textContent="";sfx.bip();let i=0;
+let lastSpoke=0;
+function say(text,quiet){
+  lastSpoke=Date.now();clearInterval(typing);$("#speech").textContent="";sfx.bip();let i=0;
   typing=setInterval(()=>{
-    $("#speech").textContent+=text[i++];face(i%4<2);if(i%2)sfx.type();
+    $("#speech").textContent+=text[i++];face(i%4<2);if(i%2&&!quiet)sfx.type();
     if(i>=text.length){clearInterval(typing);face(false)}
   },28);
 }
@@ -612,17 +630,35 @@ $("#pad").value=load("notes","");
 $("#pad").oninput=e=>{save("notes",e.target.value);sfx.type()};
 
 /* ---- radio: real internet stations ---- */
-const PRESETS=["groovesalad:Groove Salad (ambient)","defcon:DEF CON Radio (electronic)","dronezone:Drone Zone (space)","u80s:Underground 80s","secretagent:Secret Agent (spy lounge)"]
-  .map(x=>{const [id,name]=x.split(":");return {name:"SomaFM "+name,url:`https://ice1.somafm.com/${id}-128-mp3`}});
+// [name as listed in Radio Browser, country, search words]
+const PRESETS=[["WTAM 1100 - Cleveland, Ohio","US","WTAM"],["Nation Radio Scotland","GB","Nation Radio Scotland"],["Radio Club 80 Eurobeat","CL","Radio Club 80"],["Radio Swiss Jazz (AAC 192)","CH","Radio Swiss Jazz"],["Fallout '26 radio","CA","Fallout"]]
+  .map(([title,cc,query])=>({name:`${title} (${cc})`,title,cc,query,url:""}));
+async function findStations(query){
+  for(const host of ["de1","nl1","at1"]){
+    try{
+      const r=await fetch(`https://${host}.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(query)}&is_https=true&hidebroken=true&order=clickcount&reverse=true&limit=30`);
+      if(r.ok)return (await r.json()).filter(x=>x.url_resolved);
+    }catch{}
+  }
+  return null;
+}
+async function resolve(st){
+  const found=(await findStations(st.query)||[]).filter(x=>x.countrycode===st.cc).sort((a,b)=>a.hls-b.hls);
+  const hit=found.find(x=>x.name.trim().toLowerCase()===st.title.toLowerCase())||found[0];
+  if(hit)st.url=hit.url_resolved;
+}
 const player=new Audio();player.volume=.6;
 let tuned="";
 function listStations(list){
   $("#stations").replaceChildren(...list.map(st=>{
     const b=document.createElement("button");b.textContent=st.name;b.title=st.name;
-    b.onclick=()=>{
+    b.onclick=async()=>{
       tuned=st.name;$("#radioState").textContent="Tuning: "+tuned;
-      player.src=st.url;player.play().catch(()=>$("#radioState").textContent="Could not play "+st.name);
       [...$("#stations").children].forEach(x=>x.classList.toggle("on",x===b));
+      if(!st.url)await resolve(st);
+      if(tuned!==st.name)return; // another station was chosen meanwhile
+      if(!st.url){$("#radioState").textContent="Could not find "+st.name;return}
+      player.src=st.url;player.play().catch(()=>$("#radioState").textContent="Press the station again to play");
     };
     return b;
   }));
@@ -635,17 +671,12 @@ $("#find").onsubmit=async e=>{
   e.preventDefault();const q=$("#findIn").value.trim();
   if(!q){listStations(PRESETS);return}
   $("#radioState").textContent="Searching...";
-  for(const host of ["de1","nl1","at1"]){
-    try{
-      const r=await fetch(`https://${host}.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(q)}&is_https=true&hidebroken=true&order=clickcount&reverse=true&limit=15`);
-      if(!r.ok)continue;
-      const found=(await r.json()).filter(x=>x.url_resolved&&!x.hls).map(x=>({name:x.name.trim()+(x.countrycode?` (${x.countrycode})`:""),url:x.url_resolved}));
-      listStations(found);$("#radioState").textContent=found.length?`${found.length} stations found`:"No stations found";return;
-    }catch{}
-  }
-  $("#radioState").textContent="Search uplink failed";
+  const all=await findStations(q);
+  if(!all){$("#radioState").textContent="Search uplink failed";return}
+  const found=all.filter(x=>!x.hls).map(x=>({name:x.name.trim()+(x.countrycode?` (${x.countrycode})`:""),url:x.url_resolved}));
+  listStations(found);$("#radioState").textContent=found.length?`${found.length} stations found`:"No stations found";
 };
-listStations(PRESETS);
+listStations(PRESETS);PRESETS.forEach(resolve); // fetch links early so one click plays
 
 /* ---- NCART: invented timetable driven by the real clock ---- */
 // [line, destination, minutes between trains, offset, platform]
@@ -687,6 +718,166 @@ function announce(){
   if(next.wait<=1&&key!==spokenFor){spokenFor=key;[784,659,523].forEach((f,i)=>tone(f,.3,"sine",.05,i*.25))}
 }
 drawTrains();setInterval(drawTrains,1000);
+
+/* ---- NCART network map (invented) ---- */
+const ENDS={A:[45,20,"Watson","#ff3b47"],B:[150,14,"City Center","#ffb23e"],C:[255,22,"Westbrook","#59dfff"],D:[260,104,"Heywood","#4ff5d2"],E:[150,114,"Santo Domingo","#ff7ad9"],F:[40,106,"Pacifica","#b6ff5c"]};
+const HUB=[150,64];
+$("#net").innerHTML=Object.entries(ENDS).map(([l,[x,y,name,c]])=>`<path d="M${HUB}L${x} ${y}" stroke="${c}" stroke-width="3" fill="none"/><circle cx="${x}" cy="${y}" r="4" fill="#000" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y<60?y-6:y+13}" text-anchor="middle">${l} ${name}</text>`).join("")
+  +`<circle cx="${HUB[0]}" cy="${HUB[1]}" r="7" fill="#000" stroke="#fff" stroke-width="2"/><text x="${HUB[0]+11}" y="${HUB[1]+3}">You</text>`
+  +Object.keys(ENDS).map(l=>`<rect id="train${l}" x="-4" y="-4" width="8" height="8" fill="#fff"/>`).join("");
+// each train leaves the hub at its real departure time and takes under one interval to arrive
+function drawNet(){
+  const mins=Date.now()/60000;
+  for(const [line,,every,off] of LINES_N){
+    let slot=Math.floor((mins-off)/every),left=slot*every+off+delayFor(line,slot);
+    while(left>mins){slot--;left=slot*every+off+delayFor(line,slot)}
+    const p=Math.min(1,(mins-left)/(every*.9)),[x,y]=ENDS[line];
+    $("#train"+line).setAttribute("transform",`translate(${HUB[0]+(x-HUB[0])*p} ${HUB[1]+(y-HUB[1])*p})`);
+  }
+}
+drawNet();setInterval(drawNet,1000);
+
+/* ---- Bip's idle chatter ---- */
+const FACTS={
+  "Edinburgh":["Edinburgh Castle sits on the plug of an ancient volcano.","Edinburgh fires a One o'Clock Gun from the castle, though not on Sundays."],
+  "Solon":["Solon is a suburb southeast of Cleveland.","Solon is in Cuyahoga County, Ohio."],
+  "Dubai":["The Burj Khalifa in Dubai stands 828 metres tall.","The Dubai Metro trains run without drivers."],
+  "Hong Kong":["Hong Kong's Peak Tram first ran in 1888.","The Star Ferry has crossed Victoria Harbour since the 1800s."]
+};
+function skyRemark(){
+  const k=skies[city];if(!k)return "My weather sensors are still waking up.";
+  const where=CITIES[city].short,temp=`${k.temp}${k.sym}`;
+  if(k.code<=1)return `Wonderful weather today! ${temp} and clear in ${where}.`;
+  if(k.code<=3)return `A bit cloudy in ${where}, ${temp}. Still respectable.`;
+  return `Dreadful weather in ${where}: ${SKY(k.code).toLowerCase()} and ${temp}. Take a coat, operator.`;
+}
+function statRemark(){
+  const by=[...STATS].sort((a,b)=>val(b)-val(a)),top=by[0],low=by[by.length-1];
+  if(val(top)===val(low))return `All your S.P.E.C.I.A.L. stats are ${val(top)}. Perfectly balanced.`;
+  return Math.random()<.5?`${top} ${val(top)}! I am impressed, operator.`:`Your ${low} is only ${val(low)}. I will not tell anyone.`;
+}
+function themeRemark(){
+  return {mix:"Mixed optics. You could not choose, and I respect that.",amber:"Amber CRT. Warm, like a tiny fireplace.",green:"Green CRT. I feel very old and very clever.",vfd:"VFD optics. I now feel like a fancy microwave."}[load("theme","mix")];
+}
+function trainRemark(){
+  const d=departures.find(x=>x.late)||departures[0];
+  return d.late?`The ${d.line} line to ${d.to} is ${d.late} minutes late. Typical NCART.`:`The next train to ${d.to} is on time. Frame this moment.`;
+}
+function radioRemark(){
+  return tuned&&!player.paused?`I am enjoying ${tuned}. Beep along with me.`:`It is quiet in here. Perhaps ${pick(PRESETS).title}?`;
+}
+const CHATTER=[skyRemark,statRemark,themeRemark,trainRemark,radioRemark,()=>pick(FACTS[CITIES[city].short])];
+let lastTopic;
+(function chatter(){
+  setTimeout(()=>{
+    const busy=!booted||vk||day||$("#cardDlg").open||document.hidden||Date.now()-lastSpoke<30000||$("#askIn").value;
+    if(!busy){lastTopic=pick(CHATTER.filter(f=>f!==lastTopic));$("#face").classList.remove("hidden");say(lastTopic(),true)}
+    chatter();
+  },35000+Math.random()*40000);
+})();
+
+/* ---- LED sign: a 64x32 dot matrix ---- */
+// 5x7 font, ASCII 32 to 90, five column bytes per character
+const FONT="0000000000 00005f0000 0007000700 147f147f14 242a7f2a12 2313086462 3649552250 0005030000 001c224100 0041221c00 082a1c2a08 08083e0808 0050300000 0808080808 0060600000 2010080402 3e5149453e 00427f4000 4261514946 2141454b31 1814127f10 2745454539 3c4a494930 0171090503 3649494936 064949291e 0036360000 0056360000 0008142241 1414141414 4122140800 0201510906 324979413e 7e1111117e 7f49494936 3e41414122 7f4141221c 7f49494941 7f09090101 3e41415132 7f0808087f 00417f4100 2040413f01 7f08142241 7f40404040 7f0204027f 7f0408107f 3e4141413e 7f09090906 3e4151215e 7f09192946 4649494931 01017f0101 3f4040403f 1f2040201f 7f2018207f 6314081463 0304780403 6151494543".split(" ");
+const COLS=64,ROWS=32,led=$("#led").getContext("2d");
+let dots=new Array(COLS*ROWS).fill(0);
+const set=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<COLS&&y>=0&&y<ROWS)dots[y*COLS+x]=c};
+const width=(t,k=1)=>t.length*6*k-k;
+function write(t,x,y,c,k=1){
+  [...t.toUpperCase()].forEach((ch,i)=>{
+    const g=FONT[ch.charCodeAt(0)-32];if(!g)return;
+    for(let col=0;col<5;col++){const bits=parseInt(g.substr(col*2,2),16);
+      for(let row=0;row<7;row++)if(bits>>row&1)for(let a=0;a<k;a++)for(let b=0;b<k;b++)set(x+(i*6+col)*k+a,y+row*k+b,c)}
+  });
+}
+const centre=(t,y,c,k=1)=>write(t,Math.floor((COLS-width(t,k))/2),y,c,k);
+const scrollText=(t,y,c,time,k=1)=>write(t,COLS-(time*26)%(COLS+width(t,k)),y,c,k);
+const RED="#ff3b47",GRN="#3dff7a",AMB="#ffb23e",CYN="#59dfff",WHT="#ffffff";
+function cross(time){ // the classic pharmacy pulse
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const dx=Math.abs(x-31.5),dy=Math.abs(y-15.5);
+    if((dx<5&&dy<14)||(dy<5&&dx<14))set(x,y,Math.floor(Math.max(dx,dy)/2-time*6)%3===0?WHT:GRN);
+  }
+}
+function noodles(time){
+  for(let y=0;y<8;y++)for(let x=8+y;x<=30-y;x++)set(x,21+y,RED);
+  for(let x=10;x<=28;x+=2)set(x,20,AMB);
+  for(let s=0;s<3;s++)for(let y=0;y<9;y++)set(13+s*6+Math.sin(y*.9-time*5+s)*1.6,18-y,WHT);
+  write("HOT",40,7,AMB);write("RAMEN",34,18,RED);
+}
+function football(time){
+  const cx=(time*24)%(COLS+20)-10,cy=20-Math.abs(Math.sin(time*3.2))*13;
+  for(let y=-4;y<=4;y++)for(let x=-7;x<=7;x++)if(x*x/49+y*y/16<=1)set(cx+x,cy+y,AMB);
+  for(let x=-3;x<=3;x++){set(cx+x,cy,WHT);if(x%2)set(cx+x,cy-1,WHT)}
+  for(let x=0;x<COLS;x++)set(x,26+(x%8?1:0),GRN);
+  centre("GAME ON",0,CYN);
+}
+function fireworks(time){
+  [[16,11,RED,0],[48,13,CYN,.6],[32,21,AMB,1.2]].forEach(([x,y,c,lag])=>{
+    const r=((time+lag)%1.8)*9;
+    for(let a=0;a<14;a++)set(x+Math.cos(a*.449)*r,y+Math.sin(a*.449)*r+r*r/40,c);
+  });
+  centre("2077 SOON",1,WHT);
+}
+const advert=(head,line,c)=>time=>{centre(head,4,c,2);scrollText(line,22,WHT,time)};
+let games=[],gamesNote="LOADING SCORES";
+async function getScores(){
+  const found=[];let ok=false;
+  for(const [league,label] of [["nfl","NFL"],["college-football","NCAA"]]){
+    try{
+      const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/${league}/scoreboard`);
+      if(!r.ok)continue;ok=true;
+      for(const e of (await r.json()).events||[]){
+        const c=e.competitions[0],home=c.competitors.find(t=>t.homeAway==="home"),away=c.competitors.find(t=>t.homeAway==="away");
+        found.push({label,state:e.status.type.state,detail:e.status.type.shortDetail,date:e.date,
+          away:[away.team.abbreviation,away.score],home:[home.team.abbreviation,home.score]});
+      }
+    }catch{}
+  }
+  // live games first, then finals, then what is coming up
+  const rank={in:0,post:1,pre:2};
+  games=found.sort((a,b)=>rank[a.state]-rank[b.state]).slice(0,6);
+  gamesNote=ok?"NO GAMES TODAY":"SCORES OFFLINE";
+}
+getScores();setInterval(getScores,60000);
+const scoreScene=g=>time=>{
+  const head=g.state==="in"?`${g.label} LIVE`:g.state==="post"?`${g.label} FINAL`:`${g.label} NEXT`;
+  centre(head,0,g.state==="in"&&time%1>.5?WHT:RED);
+  if(g.state==="pre"){
+    centre(`${g.away[0]} AT ${g.home[0]}`,11,AMB);
+    centre(new Intl.DateTimeFormat("en-GB",{timeZone:CITIES[city].zone,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(g.date)).replace(",",""),23,CYN);
+    return;
+  }
+  [g.away,g.home].forEach(([team,score],i)=>{const y=9+i*9;write(team,4,y,AMB);write(score,COLS-4-width(score),y,WHT)});
+  if(g.state==="in")scrollText(g.detail,25,CYN,time);
+};
+const SHOW=[
+  ["Ad",cross],["Ad",advert("EKADIN","TOMORROW, SLIGHTLY EARLY.",RED)],["Score",0],
+  ["Ad",noodles],["Score",1],["Ad",advert("BIP","NOW WITH 12% MORE BEEP. ASK YOUR DEALER.",CYN)],
+  ["Ad",football],["Score",2],["Ad",advert("NCART","RIDE THE RAIL. MIND THE GAP.",AMB)],["Score",3],["Ad",fireworks],["Score",4],["Score",5]
+];
+let scene=0,sceneStart=performance.now();
+function nextScene(){
+  do{scene=(scene+1)%SHOW.length}while(SHOW[scene][0]==="Score"&&SHOW[scene][1]>=Math.max(1,games.length));
+  sceneStart=performance.now();
+}
+$("#signWin .in").onclick=nextScene;
+function drawSign(){
+  let time=(performance.now()-sceneStart)/1000;
+  if(time>6){nextScene();time=0}
+  const [kind,what]=SHOW[scene];dots.fill(0);
+  if(kind==="Ad")what(calm?1:time);
+  else if(games[what])scoreScene(games[what])(time);
+  else{centre("FOOTBALL",6,AMB);scrollText(gamesNote,19,WHT,time)}
+  $("#signLabel").textContent=kind==="Ad"?"Advert":"US football";
+  led.fillStyle="#010402";led.fillRect(0,0,640,320);
+  const wipe=calm?COLS:time*180; // columns light up left to right between screens
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const c=x<=wipe&&dots[y*COLS+x];
+    led.fillStyle=c||"#0c1d12";led.beginPath();led.arc(x*10+5,y*10+5,c?4.3:2.6,0,7);led.fill();
+  }
+}
+drawSign();setInterval(drawSign,calm?500:60);
 
 /* ---- news ---- */
 let sim=load("sim",false);
