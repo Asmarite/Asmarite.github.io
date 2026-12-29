@@ -34,9 +34,9 @@ h1{color:var(--red)}
 
 /* the desktop: windows of different sizes filling one screen */
 main{height:100%;display:grid;gap:8px;padding:8px;
- grid-template-columns:minmax(0,3.1fr) minmax(0,2.8fr) minmax(0,2.6fr) minmax(0,2.5fr);
- grid-template-rows:auto minmax(0,1.15fr) minmax(0,1.05fr) minmax(0,.35fr) minmax(0,1.05fr) auto;
- grid-template-areas:"head head head head" "clock sign eye map" "bip attr links radio" "bip attr links radio" "train train links notes" "news news news news"}
+ grid-template-columns:minmax(0,3.6fr) minmax(0,2.5fr) minmax(0,2.6fr) minmax(0,2.5fr);
+ grid-template-rows:auto minmax(0,1.25fr) minmax(0,1.15fr) minmax(0,.4fr) minmax(0,.55fr) minmax(0,.8fr) auto;
+ grid-template-areas:"head head head head" "clock sign eye map" "bip attr links radio" "bip attr links radio" "train train links radio" "train train links notes" "news news news news"}
 header{grid-area:head;display:flex;justify-content:space-between;align-items:center;gap:8px}
 header h1{font-size:1.4em}
 .win{display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid var(--amber);background:rgba(8,3,3,.82);box-shadow:0 0 14px rgba(255,59,71,.2)}
@@ -54,7 +54,8 @@ header h1{font-size:1.4em}
 
 #mapWin{grid-area:map;border-color:var(--cyan)}
 #map{flex:1;min-height:0;position:relative;color:var(--cyan)}
-#map .maplibregl-ctrl-attrib{font:10px sans-serif;text-shadow:none;color:#000}
+#credit{position:absolute;left:4px;bottom:2px;z-index:2;font-size:.75em;pointer-events:none;transition:opacity 1.5s}
+#credit.gone{opacity:0;visibility:hidden;transition:opacity 1.5s,visibility 0s 1.5s}
 
 #eyeWin{grid-area:eye}
 #eye{width:100%;height:100%}
@@ -124,7 +125,7 @@ dialog::backdrop{background:rgba(0,0,0,.8)}
 #radioState{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0;text-transform:none}
 #radioWin .in{padding-top:.3em;padding-bottom:.2em}
 #stations{gap:2px!important}#stations button{padding:0 .5em;line-height:1.1}
-#trainWin{grid-area:train}
+#trainWin{min-width:0}
 #trainWin table{width:auto;line-height:1.1;border-collapse:collapse;color:var(--amber)}
 #trainWin td{padding:0 .5em 0 0;white-space:nowrap}
 #trainWin .late{color:var(--red)}
@@ -153,12 +154,35 @@ body.vfd.fx::after{display:none}
 #signWin{grid-area:sign;border-color:#3dff7a}
 #signWin .in{display:flex;background:#010402;overflow:hidden;padding:4px;cursor:pointer}
 #led{width:100%;height:100%;object-fit:contain}
-#trainWin .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:stretch}
+#trainWin .in{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:stretch}
 #trainWin .board{overflow:hidden}
-#announce{max-width:24em}
+#trainWin .board{width:max-content}#announce{width:0;min-width:100%}
 #net{width:100%;height:100%;min-height:0}
-#net text{font:10px VT323,monospace;fill:var(--amber)}
+#net text{font:11.5px VT323,monospace;fill:var(--amber)}
 @media(max-width:900px),(max-height:560px){#signWin{min-height:220px}#net{height:180px}}
+.win>h2{flex:none;white-space:nowrap;overflow:hidden}
+.win>h2>span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.win>h2>span:first-child{flex-shrink:.5}
+.win>h2>button{flex:none;line-height:1;border-width:0 1px}
+
+/* bottom row: NCART cropped, Soloners beside it */
+#bottom{grid-area:train;display:flex;gap:8px;min-width:0;min-height:0}
+#trainWin{flex:0 1 auto}
+#trainWin .in{grid-template-columns:max-content minmax(0,11em)}
+#soloWin{flex:1 1 0;min-width:13.5em}
+#soloWin .in{padding:3px;color:var(--teal)}
+#party{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:1px;height:100%}
+.mon{display:flex;align-items:center;gap:3px;min-width:0;border:1px solid var(--red);background:rgba(255,178,62,.04);padding:0 3px;overflow:hidden}
+.mon b{color:var(--amber)}
+#party .mon button{flex:none;padding:1px;border:0;background:#a8641f;width:1.9em;height:100%}
+#party .mon button:hover,#party .mon button:focus-visible{background:var(--amber)}
+.mon img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)}
+.mon>div{flex:1;min-width:0;line-height:.95;font-size:.9em}
+.mon p{display:flex;justify-content:space-between;align-items:center;gap:4px;margin:0;white-space:nowrap}
+.mon b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:normal}
+.hp{flex:1;height:5px;border:1px solid var(--cyan);background:#2a1012}
+.hp i{display:block;height:100%}
+@media(max-width:900px),(max-height:560px){#bottom{flex-direction:column}#trainWin,#soloWin{flex:none}#trainWin .in{grid-template-columns:minmax(0,1fr)}#soloWin{min-height:230px}}
 </style>
 </head>
 <body class="fx">
@@ -179,7 +203,7 @@ body.vfd.fx::after{display:none}
     <canvas id="led" width="640" height="320" role="img" aria-label="Dot sign showing adverts and American football scores. Click for the next screen."></canvas>
   </div></section>
 
-  <section class="win" id="mapWin"><h2>Sat-track <span class="zh">衛星追蹤</span></h2><div id="map"></div></section>
+  <section class="win" id="mapWin"><h2><span>Sat-track <span class="zh">衛星追蹤</span></span></h2><div id="map"></div></section>
 
   <section class="win" id="eyeWin"><h2><span>Watcher <span class="zh">監視者</span></span><button id="petBtn"></button></h2><div class="in">
     <svg id="eye" viewBox="0 0 200 120" role="img" aria-label="An eye looking around">
@@ -203,19 +227,19 @@ body.vfd.fx::after{display:none}
     </svg>
   </div></section>
 
-  <section class="win" id="bipWin"><h2>Bip // assistant <span class="zh">助理</span></h2><div class="in">
+  <section class="win" id="bipWin"><h2><span>Bip // assistant <span class="zh">助理</span></span></h2><div class="in">
     <div id="face"></div><p id="speech" aria-live="polite"></p>
     <div class="answers hidden" id="answers"></div>
     <div class="row" id="bipBtns"><button id="dayBtn">Score my day</button><button id="vkBtn">Voight-Kampff</button><button data-say="advice">Advice</button><button data-say="quote">Quote</button></div>
     <form id="ask"><input id="askIn" placeholder="Talk to Bip..." autocomplete="off" aria-label="Message Bip"></form>
   </div></section>
 
-  <section class="win" id="attrWin"><h2>S.P.E.C.I.A.L.</h2><div class="in">
+  <section class="win" id="attrWin"><h2><span>S.P.E.C.I.A.L.</span></h2><div class="in">
     <div id="stats"></div>
     <div class="row"><button id="cardBtn">▣ Make ID card</button><button id="resetBtn">Reset</button></div>
   </div></section>
 
-  <section class="win" id="linkWin"><h2>Implants</h2><div class="in"><div class="implants">
+  <section class="win" id="linkWin"><h2><span>Implants</span></h2><div class="in"><div class="implants">
     <div id="left"></div>
     <svg id="mesh" viewBox="0 0 100 220" aria-label="Wireframe human">
       <defs><path id="man" d="M50 6C62 6 66 16 64 26C63 33 58 37 57 40L58 45L76 52C81 56 82 62 83 72L88 103L93 126L87 129L79 106L71 76L68 92L65 112L70 130L68 164L65 208L70 215H56L55 208L53 166L50 130L47 166L45 208L44 215H30L35 208L32 164L30 130L35 112L32 92L29 76L21 106L13 129L7 126L12 103L17 72C18 62 19 56 24 52L42 45L43 40C42 37 37 33 36 26C34 16 38 6 50 6Z"/>
@@ -227,16 +251,20 @@ body.vfd.fx::after{display:none}
     <div id="right"></div>
     <p id="deed" aria-live="polite">Hands: press for a good deed.</p>
   </div></div></section>
-  <section class="win" id="noteWin"><h2>Data shard <span class="zh">記事</span></h2><textarea id="pad" placeholder="Notes save as you type" aria-label="Notes"></textarea></section>
+  <section class="win" id="noteWin"><h2><span>Data shard <span class="zh">記事</span></span></h2><textarea id="pad" placeholder="Notes save as you type" aria-label="Notes"></textarea></section>
   <section class="win" id="radioWin"><h2><span>Radio <span class="zh">電台</span></span><span id="radioState" aria-live="polite">Pick a station</span></h2><div class="in">
     <div class="row"><button id="stopBtn">■ Stop</button><input id="vol" type="range" min="0" max="1" step=".05" value=".6" aria-label="Volume"></div>
     <form id="find"><input id="findIn" placeholder="Search stations, e.g. BBC, jazz" aria-label="Search radio stations"></form>
     <div id="stations"></div>
   </div></section>
+  <div id="bottom">
   <section class="win" id="trainWin"><h2><span>NCART departures</span><span id="trainClock"></span></h2><div class="in">
     <div class="board"><table><tbody id="trains"></tbody></table><div id="announce" aria-live="polite"></div></div>
-    <svg id="net" viewBox="0 0 300 130" role="img" aria-label="Schematic map of NCART lines with moving trains"></svg>
+    <svg id="net" viewBox="0 0 214 170" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Schematic map of NCART lines with moving trains"></svg>
   </div></section>
+  <section class="win" id="soloWin"><h2><span>Soloners</span></h2><div class="in"><div id="party"></div></div></section>
+  </div>
+  <input type="file" id="monFile" accept="image/*" class="hidden">
   <section class="win" id="newsWin"><button id="newsBtn"></button><div id="tape"><div id="tapeIn">Tuning feed...</div></div></section>
 </main>
 
@@ -377,7 +405,7 @@ $("#skip").onclick=start;
 function start(){
   if(booted)return;booted=true;
   $("#boot").classList.add("hidden");$("main").classList.remove("hidden");
-  sfx.ready();initMap();say("你好! Bip online. How can I help, operator?");
+  sfx.ready();initMap();say("你好! "+timeRemark());
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -427,9 +455,12 @@ const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function initMap(){
   if(!window.maplibregl){$("#map").textContent="Map uplink failed. Check your connection.";return}
   try{
-    map=new maplibregl.Map({container:"map",style:"https://tiles.openfreemap.org/styles/dark",center:[CITIES[city].lon,CITIES[city].lat],zoom:11.5,pitch:45,attributionControl:{compact:true}});
+    map=new maplibregl.Map({container:"map",style:"https://tiles.openfreemap.org/styles/dark",center:[CITIES[city].lon,CITIES[city].lat],zoom:11.5,pitch:45,attributionControl:false});
     const mark=new maplibregl.Marker({color:"#ff3b47"}).setLngLat([CITIES[city].lon,CITIES[city].lat]).addTo(map);
     map.mark=mark;
+    const credit=Object.assign(document.createElement("div"),{id:"credit",textContent:"MAP DATA © OPENSTREETMAP · OPENFREEMAP"});
+    $("#map").append(credit);
+    map.once("load",()=>setTimeout(()=>credit.classList.add("gone"),6000));
     // slow orbit while nothing else is moving
     if(!calm)setInterval(()=>{if(map.loaded()&&!map.isMoving())map.easeTo({bearing:map.getBearing()+8,duration:4000,easing:t=>t})},4100);
   }catch{$("#map").textContent="This browser cannot draw the map."}
@@ -631,7 +662,7 @@ $("#pad").oninput=e=>{save("notes",e.target.value);sfx.type()};
 
 /* ---- radio: real internet stations ---- */
 // [name as listed in Radio Browser, country, search words]
-const PRESETS=[["WTAM 1100 - Cleveland, Ohio","US","WTAM"],["Nation Radio Scotland","GB","Nation Radio Scotland"],["Radio Club 80 Eurobeat","CL","Radio Club 80"],["Radio Swiss Jazz (AAC 192)","CH","Radio Swiss Jazz"],["Fallout '26 radio","CA","Fallout"]]
+const PRESETS=[["WTAM 1100 - Cleveland, Ohio","US","WTAM"],["Nation Radio Scotland","GB","Nation Radio Scotland"],["Radio Club 80 Eurobeat","CL","Radio Club 80"],["Radio Swiss Jazz (AAC 192)","CH","Radio Swiss Jazz"],["Fallout '26 radio","CA","Fallout"],["[GTA V] Kult FM [GTARadio.net]","RU","Kult FM"]]
   .map(([title,cc,query])=>({name:`${title} (${cc})`,title,cc,query,url:""}));
 async function findStations(query){
   for(const host of ["de1","nl1","at1"]){
@@ -720,19 +751,36 @@ function announce(){
 drawTrains();setInterval(drawTrains,1000);
 
 /* ---- NCART network map (invented) ---- */
-const ENDS={A:[45,20,"Watson","#ff3b47"],B:[150,14,"City Center","#ffb23e"],C:[255,22,"Westbrook","#59dfff"],D:[260,104,"Heywood","#4ff5d2"],E:[150,114,"Santo Domingo","#ff7ad9"],F:[40,106,"Pacifica","#b6ff5c"]};
-const HUB=[150,64];
-$("#net").innerHTML=Object.entries(ENDS).map(([l,[x,y,name,c]])=>`<path d="M${HUB}L${x} ${y}" stroke="${c}" stroke-width="3" fill="none"/><circle cx="${x}" cy="${y}" r="4" fill="#000" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y<60?y-6:y+13}" text-anchor="middle">${l} ${name}</text>`).join("")
-  +`<circle cx="${HUB[0]}" cy="${HUB[1]}" r="7" fill="#000" stroke="#fff" stroke-width="2"/><text x="${HUB[0]+11}" y="${HUB[1]+3}">You</text>`
-  +Object.keys(ENDS).map(l=>`<rect id="train${l}" x="-4" y="-4" width="8" height="8" fill="#fff"/>`).join("");
-// each train leaves the hub at its real departure time and takes under one interval to arrive
+// a schematic loosely laid out like Night City: coast to the west, badlands to the east
+const HUB=[78,82]; // Corpo Plaza, where you are
+const ROUTES={ // line: [colour, path from Corpo Plaza]
+  A:["#ff3b47","M78 82L78 66L66 54L66 36L80 24L76 9"],                 // Watson
+  B:["#ffb23e","M78 82L66 82L58 90L58 100L74 102L88 90L78 82"],        // City Center loop
+  C:["#59dfff","M78 82L94 68L112 68L126 54L148 52L158 38"],            // Westbrook
+  D:["#4ff5d2","M78 82L84 96L84 112L98 122L98 136L112 144"],           // Heywood
+  E:["#ff7ad9","M78 82L94 88L112 100L130 100L144 116L166 122L174 140"],// Santo Domingo
+  F:["#b6ff5c","M78 82L68 100L68 118L52 128L44 146L26 154"]            // Pacifica
+};
+const stops=[[66,54],[66,36],[80,24],[58,100],[88,90],[112,68],[126,54],[148,52],[84,112],[98,136],[112,100],[144,116],[166,122],[68,118],[52,128],[44,146]];
+const AREAS=[["WATSON",106,18],["WESTBROOK",160,68],["CITY CENTER",36,76],["HEYWOOD",132,154],["SANTO DOMINGO",160,160],["PACIFICA",30,132],["BADLANDS",184,96]];
+AREAS[3]=["HEYWOOD",122,133];
+$("#net").innerHTML=
+  `<path d="M0 0H52L58 20L46 46L54 62L44 92L52 108L30 122L34 140L14 150L18 170H0Z" fill="#062430" stroke="#1d6a80"/>`
+ +`<path d="M52 58L70 46L100 44L132 30M54 112L96 118L134 134M112 44L116 90L150 98L176 88" fill="none" stroke="#5a2327" stroke-width="1"/>`
+ +`<path d="M66 36L112 68L112 100L84 112L68 118" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 2"/>`
+ +Object.entries(ROUTES).map(([l,[c,d]])=>`<path id="route${l}" d="${d}" stroke="${c}" stroke-width="2.2" fill="none" stroke-linejoin="round"/>`).join("")
+ +stops.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="#000" stroke="#fff"/>`).join("")
+ +AREAS.map(([t,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`).join("")
+ +`<circle cx="${HUB[0]}" cy="${HUB[1]}" r="4.5" fill="#ff3b47" stroke="#fff" stroke-width="1.5"/>`
+ +Object.entries(ROUTES).map(([l,[c]])=>`<g id="train${l}"><rect x="-3.5" y="-3.5" width="7" height="7" fill="${c}" stroke="#fff"/></g>`).join("");
+// each train leaves the hub at its real departure time and follows its own track
 function drawNet(){
   const mins=Date.now()/60000;
   for(const [line,,every,off] of LINES_N){
     let slot=Math.floor((mins-off)/every),left=slot*every+off+delayFor(line,slot);
     while(left>mins){slot--;left=slot*every+off+delayFor(line,slot)}
-    const p=Math.min(1,(mins-left)/(every*.9)),[x,y]=ENDS[line];
-    $("#train"+line).setAttribute("transform",`translate(${HUB[0]+(x-HUB[0])*p} ${HUB[1]+(y-HUB[1])*p})`);
+    const track=$("#route"+line),at=track.getPointAtLength(Math.min(1,(mins-left)/(every*.9))*track.getTotalLength());
+    $("#train"+line).setAttribute("transform",`translate(${at.x} ${at.y})`);
   }
 }
 drawNet();setInterval(drawNet,1000);
@@ -766,7 +814,14 @@ function trainRemark(){
 function radioRemark(){
   return tuned&&!player.paused?`I am enjoying ${tuned}. Beep along with me.`:`It is quiet in here. Perhaps ${pick(PRESETS).title}?`;
 }
-const CHATTER=[skyRemark,statRemark,themeRemark,trainRemark,radioRemark,()=>pick(FACTS[CITIES[city].short])];
+function timeRemark(){
+  const h=Number(timeNow().slice(0,2)),where=CITIES[city].short;
+  if(h>=5&&h<12)return pick([`Good morning! Have a lovely day in ${where}.`,"Good morning, operator. Breakfast first, then world domination."]);
+  if(h>=12&&h<17)return pick([`Good afternoon. ${where} is ticking along nicely.`,"A fine afternoon to drink some water."]);
+  if(h>=17&&h<22)return pick([`What a nice quiet evening in ${where}.`,"Good evening, operator. You have done enough to sit down."]);
+  return pick([`It is late in ${where}. Please consider sleep.`,"A quiet night. I will keep watch while you rest."]);
+}
+const CHATTER=[timeRemark,skyRemark,statRemark,themeRemark,trainRemark,radioRemark,()=>pick(FACTS[CITIES[city].short])];
 let lastTopic;
 (function chatter(){
   setTimeout(()=>{
@@ -791,12 +846,18 @@ function write(t,x,y,c,k=1){
   });
 }
 const centre=(t,y,c,k=1)=>write(t,Math.floor((COLS-width(t,k))/2),y,c,k);
-const scrollText=(t,y,c,time,k=1)=>write(t,COLS-(time*26)%(COLS+width(t,k)),y,c,k);
+let need=0; // seconds the current screen needs for its scrolling line to leave the sign
+const scrollText=(t,y,c,time,k=1)=>{need=Math.max(need,(COLS+width(t,k))/28);write(t,COLS-time*28,y,c,k)};
 const RED="#ff3b47",GRN="#3dff7a",AMB="#ffb23e",CYN="#59dfff",WHT="#ffffff";
-function cross(time){ // the classic pharmacy pulse
+function logo(time){ // the Ekadin hexagon, turning like a coin
+  const turn=Math.cos(time*2.2),w=Math.max(Math.abs(turn),.08);
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
-    const dx=Math.abs(x-31.5),dy=Math.abs(y-15.5);
-    if((dx<5&&dy<14)||(dy<5&&dx<14))set(x,y,Math.floor(Math.max(dx,dy)/2-time*6)%3===0?WHT:GRN);
+    const u=(x-31.5)*3.1/w+50,v=(y-15.5)*3.1+50; // back into the logo's 100x100 drawing
+    const hex=Math.max(Math.abs(u-50)/40,(Math.abs(u-50)*.5+Math.abs(v-50))/46);
+    const bar=(top,end)=>v>=top&&v<=top+10&&u>=32&&u<=end-(v-top)*.67;
+    if(hex<=1&&hex>.84)set(x,y,RED);
+    else if(bar(30,70)||bar(46,58)||bar(62,70))set(x,y,turn>0?AMB:"#a86a20");
+    else if((u-70)**2+(v-50)**2<30)set(x,y,CYN);
   }
 }
 function noodles(time){
@@ -819,65 +880,183 @@ function fireworks(time){
   });
   centre("2077 SOON",1,WHT);
 }
-const advert=(head,line,c)=>time=>{centre(head,4,c,2);scrollText(line,22,WHT,time)};
-let games=[],gamesNote="LOADING SCORES";
-async function getScores(){
-  const found=[];let ok=false;
-  for(const [league,label] of [["nfl","NFL"],["college-football","NCAA"]]){
-    try{
-      const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/${league}/scoreboard`);
-      if(!r.ok)continue;ok=true;
-      for(const e of (await r.json()).events||[]){
-        const c=e.competitions[0],home=c.competitors.find(t=>t.homeAway==="home"),away=c.competitors.find(t=>t.homeAway==="away");
-        found.push({label,state:e.status.type.state,detail:e.status.type.shortDetail,date:e.date,
-          away:[away.team.abbreviation,away.score],home:[home.team.abbreviation,home.score]});
-      }
-    }catch{}
+const advert=(head,line,c)=>time=>{centre(head,4,c,width(head,2)>COLS?1:2);scrollText(line,22,WHT,time)};
+/* Chinese text: draw it small off screen, then copy the pixels onto the dots */
+let fine=null; // 128x64 layer, only on screens with Chinese
+const pen=Object.assign(document.createElement("canvas"),{width:COLS*2,height:ROWS*2}).getContext("2d",{willReadFrequently:true});
+function hanzi(text,y,c,shift=0,size=16){
+  fine=fine||new Array(COLS*ROWS*4).fill(0);
+  pen.clearRect(0,0,COLS*2,ROWS*2);pen.font=`500 ${size*2}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+  pen.textAlign="center";pen.textBaseline="top";pen.fillStyle="#fff";pen.fillText(text,COLS+shift*2,y*2);
+  const px=pen.getImageData(0,0,COLS*2,ROWS*2).data;
+  for(let i=0;i<COLS*ROWS*4;i++)if(px[i*4+3]>100)fine[i]=c;
+}
+const block=(x,y,w,h,c)=>{for(let a=0;a<w;a++)for(let b=0;b<h;b++)set(x+a,y+b,c)};
+const disc=(cx,cy,r,c)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r)set(cx+x,cy+y,c)};
+
+/* 爭鮮 sushi */
+const sushiName=time=>{hanzi("爭鮮",0,RED,0,18);hanzi("迴轉壽司",18,WHT,0,14)};
+function sushiBelt(time){
+  hanzi("新鮮好味",0,AMB,0,13);
+  for(let i=-1;i<4;i++){
+    const x=Math.round(i*22+(time*14)%22);
+    block(x+2,19,13,3,AMB);block(x+4,18,9,1,AMB);block(x+6,18,1,4,WHT); // salmon
+    block(x+3,22,11,4,WHT);block(x,26,17,2,CYN);                      // rice, plate
   }
-  // live games first, then finals, then what is coming up
-  const rank={in:0,post:1,pre:2};
-  games=found.sort((a,b)=>rank[a.state]-rank[b.state]).slice(0,6);
-  gamesNote=ok?"NO GAMES TODAY":"SCORES OFFLINE";
+  for(let x=0;x<COLS;x++)set(x,30+((x+Math.floor(time*14))%4<2?0:1),GRN);
+}
+/* 銘賢書院, with its motto */
+function mingYin(time){
+  if(time<3){hanzi("銘賢",0,AMB,0,18);hanzi("書院",17,AMB,0,15)}
+  else{hanzi("學以明道",0,WHT,0,14);hanzi("榮神益人",17,CYN,0,14)}
+}
+/* Wanted poster: no picture on file, so the frame holds a blank silhouette */
+function wanted(time){
+  centre("WANTED",0,time%1<.75?RED:WHT);
+  block(3,9,22,23,AMB);block(4,10,20,21,0);
+  disc(14,17,5,"#777777");for(let y=0;y<8;y++)block(14-4-y,23+y,9+y*2,1,"#777777");
+  write("?",12,14,WHT);
+  write("JACKIE",28,9,WHT);write("WELLES",28,17,WHT);write("REWARD",28,25,AMB);
+}
+function optics(time){ // cyberware: a scanning cyber eye
+  for(let x=-14;x<=14;x++){const h=Math.round(7*Math.cos(x/14*1.57));set(16+x,9-h,CYN);set(16+x,9+h,CYN)}
+  disc(16,9,4,RED);disc(16,9,1,WHT);
+  block(2+Math.floor(Math.abs((time*18)%52-26)),1,1,17,GRN);
+  write("NEW",38,1,WHT);write("EYES",35,11,CYN);
+  scrollText("EKADIN OPTICS: SEE TOMORROW TODAY. FITTING INCLUDED.",23,AMB,time);
+}
+function arm(time){ // cyberware: a chrome arm that flexes
+  const lift=Math.round(Math.abs(Math.sin(time*2.5))*8);
+  block(2,13,14,6,"#9aa7b0");disc(17,16,4,CYN);
+  for(let i=0;i<=10;i++)block(17+i,13-Math.round(i*lift/10),4,4,"#9aa7b0");
+  disc(31,15-lift,3,WHT);
+  write("CHROME",27,20,WHT);scrollText("GORILLA STRENGTH, KITTEN PAYMENTS. FINANCE AVAILABLE.",25,CYN,time);
+}
+function vote(name,slogan,c){return time=>{
+  centre("VOTE",0,WHT);centre(name,9,c,name.length>5?1:2);
+  for(let x=0;x<COLS;x+=4)block(x,(name.length>5?19:24),2,1,(x/4+Math.floor(time*4))%2?RED:CYN);
+  scrollText(slogan,25,AMB,time);
+}}
+function ncpd(line){return time=>{
+  const flash=Math.floor(time*4)%2;block(0,0,14,7,flash?RED:"#2a0a0d");block(50,0,14,7,flash?"#0a1a2a":CYN);
+  centre("NCPD",0,WHT);
+  for(let y=0;y<9;y++)block(32-y,10+y,y*2,1,AMB);block(31,13,2,3,0);block(31,17,2,1,0); // warning triangle
+  scrollText(line,23,WHT,time);
+}}
+
+/* college football: live from ESPN, plus Ohio State classics */
+const CLASSICS=[
+  ["TITLE GAME",["OSU",42],["ORE",20],"OHIO STATE WINS THE FIRST PLAYOFF TITLE"],
+  ["TITLE GAME",["OSU",34],["ND",23],"OHIO STATE ARE NATIONAL CHAMPIONS"],
+  ["FIESTA",["OSU",31],["MIA",24],"NATIONAL CHAMPIONS IN DOUBLE OVERTIME"],
+  ["THE GAME",["OSU",42],["MICH",39],"NO. 1 BEATS NO. 2 IN COLUMBUS"],
+  ["ROSE BOWL",["OSU",41],["ORE",21],"A NEW YEAR'S DAY ROUT"],
+  ["SUGAR BOWL",["OSU",42],["ALA",35],"PLAYOFF SEMIFINAL, SUGAR BOWL"]
+];
+let games=[];
+async function getScores(){
+  try{
+    const r=await fetch("https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard");
+    if(!r.ok)return;
+    games=((await r.json()).events||[]).map(e=>{
+      const c=e.competitions[0],side=h=>c.competitors.find(t=>t.homeAway===h),a=side("away"),b=side("home");
+      return {state:e.status.type.state,detail:e.status.type.shortDetail,date:e.date,away:[a.team.abbreviation,a.score],home:[b.team.abbreviation,b.score]};
+    });
+    // Ohio State first, then live games, finals and fixtures
+    const rank=g=>[g.away[0],g.home[0]].includes("OSU")?-1:{in:0,post:1,pre:2}[g.state];
+    games=games.sort((a,b)=>rank(a)-rank(b)).slice(0,4);
+  }catch{}
 }
 getScores();setInterval(getScores,60000);
-const scoreScene=g=>time=>{
-  const head=g.state==="in"?`${g.label} LIVE`:g.state==="post"?`${g.label} FINAL`:`${g.label} NEXT`;
-  centre(head,0,g.state==="in"&&time%1>.5?WHT:RED);
+const teams=rows=>rows.forEach(([team,score],i)=>{const y=9+i*9;write(team,4,y,team==="OSU"?RED:AMB);write(String(score),COLS-4-width(String(score)),y,WHT)});
+const classicScene=([head,a,b,note])=>time=>{centre(head,0,CYN);teams([a,b]);scrollText(note,25,WHT,time)};
+const liveScene=g=>time=>{
+  centre(g.state==="in"?"CFB LIVE":g.state==="post"?"CFB FINAL":"CFB NEXT",0,g.state==="in"&&time%1>.5?WHT:RED);
   if(g.state==="pre"){
     centre(`${g.away[0]} AT ${g.home[0]}`,11,AMB);
     centre(new Intl.DateTimeFormat("en-GB",{timeZone:CITIES[city].zone,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(g.date)).replace(",",""),23,CYN);
     return;
   }
-  [g.away,g.home].forEach(([team,score],i)=>{const y=9+i*9;write(team,4,y,AMB);write(score,COLS-4-width(score),y,WHT)});
+  teams([g.away,g.home]);
   if(g.state==="in")scrollText(g.detail,25,CYN,time);
 };
+// take turns: Ohio State classics and whatever is on now
+let turn=0;
+function nextScore(){
+  const list=[];
+  for(let i=0;i<CLASSICS.length;i++){if(games[i])list.push(liveScene(games[i]));list.push(classicScene(CLASSICS[i]))}
+  return list[turn++%list.length];
+}
+const SCORE=null; // marks a football slot
 const SHOW=[
-  ["Ad",cross],["Ad",advert("EKADIN","TOMORROW, SLIGHTLY EARLY.",RED)],["Score",0],
-  ["Ad",noodles],["Score",1],["Ad",advert("BIP","NOW WITH 12% MORE BEEP. ASK YOUR DEALER.",CYN)],
-  ["Ad",football],["Score",2],["Ad",advert("NCART","RIDE THE RAIL. MIND THE GAP.",AMB)],["Score",3],["Ad",fireworks],["Score",4],["Score",5]
+  logo,SCORE,sushiName,sushiBelt,mingYin,wanted,SCORE,optics,vote("PERALEZ","A SAFER NIGHT CITY FOR EVERY FAMILY.",CYN),
+  advert("EKADIN","TOMORROW, SLIGHTLY EARLY.",RED),SCORE,ncpd("SEE A CYBERPSYCHO? DO NOT APPROACH. CALL IT IN."),arm,
+  SCORE,noodles,
+  ncpd("CURFEW IN PACIFICA. KEEP YOUR IDENTITY CHIP ON YOU."),advert("BIP","NOW WITH 12% MORE BEEP.",CYN),SCORE,fireworks
 ];
-let scene=0,sceneStart=performance.now();
+let scene=0,sceneStart=performance.now(),current=SHOW[0],isScore=false;
 function nextScene(){
-  do{scene=(scene+1)%SHOW.length}while(SHOW[scene][0]==="Score"&&SHOW[scene][1]>=Math.max(1,games.length));
-  sceneStart=performance.now();
+  need=0;
+  scene=(scene+1)%SHOW.length;isScore=SHOW[scene]===SCORE;
+  current=isScore?nextScore():SHOW[scene];sceneStart=performance.now();
 }
 $("#signWin .in").onclick=nextScene;
 function drawSign(){
   let time=(performance.now()-sceneStart)/1000;
-  if(time>6){nextScene();time=0}
-  const [kind,what]=SHOW[scene];dots.fill(0);
-  if(kind==="Ad")what(calm?1:time);
-  else if(games[what])scoreScene(games[what])(time);
-  else{centre("FOOTBALL",6,AMB);scrollText(gamesNote,19,WHT,time)}
-  $("#signLabel").textContent=kind==="Ad"?"Advert":"US football";
+  if(time>Math.max(6,need+.4)){nextScene();time=0}
+  dots.fill(0);fine=null;need=0;current(time);
+  if(calm&&!need){dots.fill(0);fine=null;current(1)} // still pictures, but scrolling words still scroll
+  $("#signLabel").textContent=isScore?"College football":"Advert";
   led.fillStyle="#010402";led.fillRect(0,0,640,320);
   const wipe=calm?COLS:time*180; // columns light up left to right between screens
-  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
-    const c=x<=wipe&&dots[y*COLS+x];
-    led.fillStyle=c||"#0c1d12";led.beginPath();led.arc(x*10+5,y*10+5,c?4.3:2.6,0,7);led.fill();
+  const k=fine?2:1,cell=10/k;
+  for(let y=0;y<ROWS*k;y++)for(let x=0;x<COLS*k;x++){
+    const c=x<=wipe*k&&((fine&&fine[y*COLS*2+x])||dots[Math.floor(y/k)*COLS+Math.floor(x/k)]);
+    led.fillStyle=c||"#0c1d12";led.beginPath();led.arc((x+.5)*cell,(y+.5)*cell,cell*(c?.45:.26),0,7);led.fill();
   }
 }
 drawSign();setInterval(drawSign,calm?500:60);
+
+/* ---- Soloners party screen ---- */
+// [name, level, HP, max HP, sprite]. Edit levels and health here.
+const PARTY=[["Kikko",42,118,124,"kikko"],["Aryan",39,96,105,"cat"],["Deven",41,54,112,"deven"],["Hazel",40,109,109,"dog"],["Dylan",44,22,98,"hacker"],["Cameron",43,101,130,"cowboy"]];
+// 12x12 pixel art, one letter per colour
+const INK={k:"#14111a",f:"#f8e3d8",d:"#322c4a",l:"#9fe0ff",m:"#8a55d6",w:"#ffffff",s:"#e8b48a",b:"#7a4a26",o:"#f29a2e",p:"#f27a9a",r:"#d8323c",g:"#2fbf5f",c:"#3bb8e8",y:"#f4d03f",e:"#9aa3ad",n:"#35508c",t:"#d9a864"};
+const SPRITES={
+  kikko:["....kkkk....","..kkkkkkkk..",".kkkkkkkkkk.",".kkkffkkffk.",".kffffffffk.",".kfkwffwkfk.","..ffffffff..","...ffppff...","....ffff....","..dddkkddd..",".dddddddddd.",".fdddkkdddf."],
+  cat:["............",".o........o.",".oo......oo.",".opo....opo.",".oooooooooo.","oooooooooooo","ookwoooowkoo","ookkooookkoo","ooooopp ooo.","wwooowwoooww",".oowwwwwwoo.","..oooooooo.."],
+  deven:["...llllll...","..llllllll..",".llllllllll.",".llsllllsll.",".llkssssksl.",".llssssssll.",".ll.spps.ll.",".....ss.....","..mmmyymmm..",".mmmymmymmm.",".mmmyyyymmm.",".smmmmmmmms."],
+  dog:["............","...tttttt...",".bbttttttbb.","bbbttttttbbb","bbbtktt ktbb","bbbttttttbbb","bb.twwwwt.bb","...wwkkww...","...wwwkww...","....wppw....","..rrrrrrrr..","..ttyyyttt.."],
+  hacker:["....nnnn....","..nnnnnnnn..",".nnkkkkkknn.",".nkkkkkkkkn.",".nkggkkggkn.",".nkkkkkkkkn.",".nnkkggkknn.","..nnkkkknn..","..nnnnnnnn..",".nneeeeeenn.",".nnekggkenn.",".nneeeeeenn."],
+  cowboy:["....tttt....","...tttttt...","...bbbbbb...","tttttttttttt","..ssssssss..","..skssssks..","..bbssssbb..","..bbbppbbb..","...bbbbbb...","..ggwbbwgg..",".gggwwwwggg.",".sggyyyyggs."]
+};
+function sprite(id){
+  const c=Object.assign(document.createElement("canvas"),{width:12,height:12}),p=c.getContext("2d");
+  SPRITES[id].forEach((row,y)=>[...row].forEach((ch,x)=>{if(INK[ch]){p.fillStyle=INK[ch];p.fillRect(x,y,1,1)}}));
+  return c.toDataURL();
+}
+const pictures=load("party",{}); // your own pictures, if you swap any in
+let picking="";
+function drawParty(){
+  $("#party").replaceChildren(...PARTY.map(([name,level,hp,max,id])=>{
+    const d=document.createElement("div"),ratio=hp/max;d.className="mon";
+    d.innerHTML=`<button title="Change picture" aria-label="Change ${name}'s picture"><img alt="${name}"></button><div><p><b>${name}</b><span>Lv${level}</span></p><p><span class="hp"><i style="width:${ratio*100}%;background:${ratio>.5?"var(--teal)":ratio>.2?"var(--amber)":"var(--red)"}"></i></span><span>${hp}/${max}</span></p></div>`;
+    d.querySelector("img").src=pictures[name]||sprite(id);
+    d.querySelector("button").onclick=()=>{picking=name;$("#monFile").value="";$("#monFile").click()};
+    return d;
+  }));
+}
+$("#monFile").onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{ // shrink before saving so it fits in browser storage
+    const c=Object.assign(document.createElement("canvas"),{width:96,height:96}),side=Math.min(img.width,img.height);
+    c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,96,96);
+    pictures[picking]=c.toDataURL();save("party",pictures);drawParty();URL.revokeObjectURL(url);
+  };
+  img.src=url;
+};
+drawParty();
 
 /* ---- news ---- */
 let sim=load("sim",false);
