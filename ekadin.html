@@ -184,6 +184,7 @@ body.vfd.fx::after{display:none}
 .hp i{display:block;height:100%}
 @media(max-width:900px),(max-height:560px){#bottom{flex-direction:column}#trainWin,#soloWin{flex:none}#trainWin .in{grid-template-columns:minmax(0,1fr)}#soloWin{min-height:230px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 </head>
 <body class="fx">
 <section id="power"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4L90 27V73L50 96L10 73V27Z" fill="#160506" stroke="#ff3b47" stroke-width="5"/><path d="M32 30H70L64 39H32ZM32 46H58L52 55H32ZM32 62H70L64 71H32Z" fill="#ffb23e"/><circle cx="70" cy="50" r="5" fill="#59dfff"/></svg><h1>EKADIN</h1><p class="zh">艾卡丁公司</p><p>Personal Systems Division</p><button id="powerBtn">⏻ Power on 啟動</button></section>
@@ -662,8 +663,12 @@ $("#pad").oninput=e=>{save("notes",e.target.value);sfx.type()};
 
 /* ---- radio: real internet stations ---- */
 // [name as listed in Radio Browser, country, search words]
-const PRESETS=[["WTAM 1100 - Cleveland, Ohio","US","WTAM"],["Nation Radio Scotland","GB","Nation Radio Scotland"],["Radio Club 80 Eurobeat","CL","Radio Club 80"],["Radio Swiss Jazz (AAC 192)","CH","Radio Swiss Jazz"],["Fallout '26 radio","CA","Fallout"],["[GTA V] Kult FM [GTARadio.net]","RU","Kult FM"]]
-  .map(([title,cc,query])=>({name:`${title} (${cc})`,title,cc,query,url:""}));
+const PRESETS=[["WTAM 1100 - Cleveland, Ohio","US","WTAM"],["Nation Radio Scotland","GB","Nation Radio Scotland"],["Radio Club 80 Eurobeat","CL","Radio Club 80"],["Radio Swiss Jazz (AAC 192)","CH","Radio Swiss Jazz"],["Fallout '26 radio","CA","Fallout"],["[GTA V] Kult FM [GTARadio.net]","RU","Kult FM"],
+  ["88.3JIA Cantopop - Best of All Time Cantonese Song","SG","88.3JIA Cantopop"],["Japan City Pop - 日本のシティポップ","JP","Japan City Pop"],
+  ["Bible Online Radio","US","Bible Online Radio"],["Harrisburg Christian Radio - Harrisburg, Illinois","US","Harrisburg Christian"],
+  ["Chinese Christian Radio","US","Chinese Christian Radio"],["Billings Catholic Radio","US","Billings Catholic"],["Orthodox Sentinel","US","Orthodox Sentinel"],
+  ["Static - 90s & 2000s Alt Rock","US","Static - 90s"],["Rokit Radio 1940s Radio","GB","1940s Radio"]]
+  .map(([title,cc,query])=>({name:`${title} (${cc})`,title,cc,query,urls:[]}));
 async function findStations(query){
   for(const host of ["de1","nl1","at1"]){
     try{
@@ -674,29 +679,54 @@ async function findStations(query){
   return null;
 }
 async function resolve(st){
-  const found=(await findStations(st.query)||[]).filter(x=>x.countrycode===st.cc).sort((a,b)=>a.hls-b.hls);
-  const hit=found.find(x=>x.name.trim().toLowerCase()===st.title.toLowerCase())||found[0];
-  if(hit)st.url=hit.url_resolved;
+  const words=st.title.toLowerCase().match(/[a-z0-9\u3040-\u9fff]+/g),name=x=>x.name.trim().toLowerCase();
+  let all=await findStations(st.query)||[];
+  if(st.query.startsWith("Static"))all=all.concat(await findStations("Static")||[]); // listed under more than one spelling
+  const rank=x=>(name(x)===st.title.toLowerCase()?0:2)+(x.countrycode===st.cc?0:1);
+  let hits=all.filter(x=>words.every(w=>name(x).includes(w))).sort((a,b)=>rank(a)-rank(b));
+  if(!hits.length)hits=all.filter(x=>x.countrycode===st.cc).slice(0,3);
+  st.urls=[...new Set(hits.flatMap(x=>[x.url_resolved,x.url]).filter(u=>u&&u.startsWith("https:")))];
 }
 const player=new Audio();player.volume=.6;
-let tuned="";
+let tuned="",hls=null,queue=[],station=null,refreshed=false,waiting;
+async function tryNext(){
+  clearTimeout(waiting);
+  const st=station;if(!st||!tuned)return;
+  if(queue.length){
+    playStream(queue.shift());
+    waiting=setTimeout(tryNext,9000); // a silent stream counts as a failed one
+    return;
+  }
+  if(st.query&&!refreshed){ // saved addresses can go stale, so ask again once
+    refreshed=true;await resolve(st);
+    if(station===st){queue=[...st.urls];tryNext()}
+    return;
+  }
+  $("#radioState").textContent="Station offline, try another";
+}
+function playStream(url){
+  if(hls){hls.destroy();hls=null}
+  if(/\.m3u8/i.test(url)&&!player.canPlayType("application/vnd.apple.mpegurl")&&window.Hls&&Hls.isSupported()){
+    hls=new Hls();hls.loadSource(url);hls.attachMedia(player);
+    hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)tryNext()});
+  }else player.src=url;
+  player.play().catch(e=>{if(e.name==="NotAllowedError"){clearTimeout(waiting);$("#radioState").textContent="Press the station again to play"}});
+}
 function listStations(list){
   $("#stations").replaceChildren(...list.map(st=>{
     const b=document.createElement("button");b.textContent=st.name;b.title=st.name;
     b.onclick=async()=>{
       tuned=st.name;$("#radioState").textContent="Tuning: "+tuned;
       [...$("#stations").children].forEach(x=>x.classList.toggle("on",x===b));
-      if(!st.url)await resolve(st);
-      if(tuned!==st.name)return; // another station was chosen meanwhile
-      if(!st.url){$("#radioState").textContent="Could not find "+st.name;return}
-      player.src=st.url;player.play().catch(()=>$("#radioState").textContent="Press the station again to play");
+      queue=st.url?[st.url]:[...st.urls];
+      station=st;refreshed=false;tryNext();
     };
     return b;
   }));
 }
-player.onplaying=()=>$("#radioState").textContent="▶ "+tuned;
-player.onerror=()=>{if(tuned)$("#radioState").textContent="Station offline, try another"};
-$("#stopBtn").onclick=()=>{tuned="";player.pause();player.removeAttribute("src");player.load();$("#radioState").textContent="Radio off"};
+player.onplaying=()=>{clearTimeout(waiting);$("#radioState").textContent="▶ "+tuned};
+player.onerror=()=>{if(tuned)tryNext()};
+$("#stopBtn").onclick=()=>{tuned="";clearTimeout(waiting);if(hls){hls.destroy();hls=null}player.pause();player.removeAttribute("src");player.load();$("#radioState").textContent="Radio off"};
 $("#vol").oninput=e=>{player.volume=e.target.value;e.target.style.setProperty("--fill",e.target.value*100+"%")};
 $("#find").onsubmit=async e=>{
   e.preventDefault();const q=$("#findIn").value.trim();
@@ -704,7 +734,7 @@ $("#find").onsubmit=async e=>{
   $("#radioState").textContent="Searching...";
   const all=await findStations(q);
   if(!all){$("#radioState").textContent="Search uplink failed";return}
-  const found=all.filter(x=>!x.hls).map(x=>({name:x.name.trim()+(x.countrycode?` (${x.countrycode})`:""),url:x.url_resolved}));
+  const found=all.map(x=>({name:x.name.trim()+(x.countrycode?` (${x.countrycode})`:""),url:x.url_resolved}));
   listStations(found);$("#radioState").textContent=found.length?`${found.length} stations found`:"No stations found";
 };
 listStations(PRESETS);PRESETS.forEach(resolve); // fetch links early so one click plays
